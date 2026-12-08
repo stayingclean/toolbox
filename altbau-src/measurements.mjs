@@ -3,7 +3,7 @@ import * as OBF from '@thatopen/components-front';
 import {SnappingClass} from '@thatopen/fragments';
 import {download, readJSON, validateMeasurements} from './files.mjs';
 
-export function setupMeasurements(components, world, notify, run) {
+export function setupMeasurements(components, world, notify, run, name = 'Altbau') {
   const tools = {length: components.get(OBF.LengthMeasurement), area: components.get(OBF.AreaMeasurement), angle: components.get(OBF.AngleMeasurement)};
   let active = null, activeType = null, points = [], revision = 0, pending = Promise.resolve();
   const preview = new THREE.Group(); world.scene.three.add(preview);
@@ -82,7 +82,7 @@ export function setupMeasurements(components, world, notify, run) {
   document.querySelector('#measure-finish').onclick = ()=>pending.then(finish);
   document.querySelector('#measure-cancel').onclick = ()=>{cancel();notify('Begonnene Messung abgebrochen.');};
   document.querySelector('#measure-clear').onclick = clear;
-  document.querySelector('#measure-export').onclick = ()=>download('Altbau-Messungen.json',serialize());
+  document.querySelector('#measure-export').onclick = ()=>download(`${name}-Messungen.json`,serialize());
   document.querySelector('#measure-import').onchange = e=>run(async()=>{const file=e.target.files[0];if(!file)return;try{importData(await readJSON(file));notify('Messungen geladen.');}finally{e.target.value='';}});
   render();
   return {tools,setMode,serialize,importData,clear,addHit,finish:()=>pending.then(finish),cancel,setPending:p=>pending=p,get revision(){return revision;},get pointCount(){return points.length;},get snappings(){return activeType==='length'&&tools.length.mode==='edge'?[SnappingClass.LINE]:active?.snappings;},deleteAtCursor:()=>{const item=active&&[...active.list].at(-1);if(item)active.list.delete(item);}};

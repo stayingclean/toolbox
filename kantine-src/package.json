@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Visualisierung der Kantinen-Regale (docs/kantine/index.html)",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.185.1"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

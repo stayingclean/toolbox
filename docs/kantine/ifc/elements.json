@@ -1,0 +1,583 @@
+[
+ {
+  "guid": "3b8MwdFjvTsgOubeBkjtpp",
+  "name": "Abfalleimer",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3VO7M3GXbH2g69TaIBBxo0",
+  "name": "Becherstapel 1",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3iaFcKJPvU$Q312KlYcfqI",
+  "name": "Becherstapel 2",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0LuI4fterVswYYxdZZCdKO",
+  "name": "Becherstapel 3",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1tKPhi02bUtvSLdVOg$mYI",
+  "name": "Eingang · Glastür",
+  "floor": "RAUM",
+  "type": "IfcDoor",
+  "estimated": true
+ },
+ {
+  "guid": "3Cpo$O4TTSzwMBZtbNLMCk",
+  "name": "Eingang · Holzpfosten links",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "0qTYQ7PU9V_9GsvlRryxYW",
+  "name": "Eingang · Holzpfosten rechts",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "0tI8P$ibXIv9Ww4u82kHOe",
+  "name": "Eingang · Holzverkleidung über der Tür",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "26SBQye7HNDB4LEffKeqSO",
+  "name": "Hängeschrank (Chromstahl)",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2YfDlMKmjTjhOhrw22BdAT",
+  "name": "Küchenkorpus mit Schubladen",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1f1hIvtvTJI9Ocghx$lvaH",
+  "name": "Küchenkorpus · Abdeckung",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1IpZhC67jRPxkDLb8XczMf",
+  "name": "Mikrowelle 1 (silber)",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1GsHRO4iLQv9m$5A5C2OL$",
+  "name": "Mikrowelle 1 · Drehknopf 1",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2JPapV3oHNgQCSWZemFbE1",
+  "name": "Mikrowelle 1 · Drehknopf 2",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1Xe$6$CprS7fgeyjxpochJ",
+  "name": "Mikrowelle 1 · Sichtfenster",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1$shk$uCDM$P5tbr6WXcID",
+  "name": "Mikrowelle 2 (schwarz)",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1ecz0N8MvJdxPmMjtLrVP_",
+  "name": "Mikrowelle 2 · Drehknopf 1",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2L$ddHJpHVCfPERq_2jEBI",
+  "name": "Mikrowelle 2 · Drehknopf 2",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3YsFA5nSfQVg4AP$$LN7ql",
+  "name": "Mikrowelle 2 · Sichtfenster",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0$Bdnvc8zLa97605MPQob5",
+  "name": "Mikrowellenplatz · Betonwand",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "1GO16I2gTVqfwNiRFxYTye",
+  "name": "Mikrowellenplatz · Boden",
+  "floor": "RAUM",
+  "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "2R2KkSXD5L7uuxyJpgANTm",
+  "name": "Mikrowellenplatz · Decke",
+  "floor": "DECKE",
+  "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "2opJ8t7YjU7Pae6HcARiqa",
+  "name": "Mikrowellenplatz · Pfeiler",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "1LCndAPkbQwhysg_xc3Juo",
+  "name": "Mikrowellenplatz · Wandscheibe links",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "1qXAUHl65KmeV_gQOEzV7u",
+  "name": "Regal 1 · Auszug Boden",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1SNGO$iKXM9wb9cNGlD5PY",
+  "name": "Regal 1 · Auszug Rückstück",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3ksyKEQ$rJzhZUyiGaONlL",
+  "name": "Regal 1 · Auszug Seite links",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "21prrpLZXT3Rzi5jwtjQNC",
+  "name": "Regal 1 · Auszug Seite rechts",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0ZNpVqobzTYfKEtR1Su6ky",
+  "name": "Regal 1 · Auszug Vorderstück",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "09cdehtqnGhQOcK9Ve9pXS",
+  "name": "Regal 1 · Boden",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0eVuTDvnrIgghRn0JX8Gaj",
+  "name": "Regal 1 · Deckel",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1Pf9MP0zHVxgIVXNA7lxV2",
+  "name": "Regal 1 · Fachboden links 1",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0tsIlaom5JtvnlUzg2cx1G",
+  "name": "Regal 1 · Fachboden links 2",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "36pgZDHxbHyAebR1CRXmv5",
+  "name": "Regal 1 · Fachboden rechts 1",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0gmkbTpKDPJBaskknwAg2n",
+  "name": "Regal 1 · Fachboden rechts 2",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1Wa$7KSh1UNBRg8d5yYsy6",
+  "name": "Regal 1 · Mittelwand",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1uoHhTIFnTA94yDvG1dtfr",
+  "name": "Regal 1 · Rückwand",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "38Wp6vxWvNzwsmfhumCNqy",
+  "name": "Regal 1 · Seite links",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3QKSX5uMbOMxKuZL_QmatX",
+  "name": "Regal 1 · Seite rechts",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0C$k6wAeXNswgHgxIVH3CA",
+  "name": "Regal 2 · Blende oben (Wandseite)",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3mnb9FJTbI_hYBp7ZrmgaU",
+  "name": "Regal 2 · Blende unten (Raumseite)",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "2MdZgbYvLIjhZ8unseImVp",
+  "name": "Regal 2 · Boden (durchgehend)",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0aLqYC4Q1MzuiA5qVoZYsM",
+  "name": "Regal 2 · Deckel links",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3hGlNc$mrUFAfV5v9JuBhK",
+  "name": "Regal 2 · Deckel rechts",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3u_9KbTjfTyw31oPGMRtrY",
+  "name": "Regal 2 · Fachboden links 1",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "07qCygSGjI3wykEpSRy4JU",
+  "name": "Regal 2 · Fachboden links 2",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1Pw08tsLHKz9Mf4WOtEH22",
+  "name": "Regal 2 · Fachboden links 3",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "21IPWBIg9GEhdhcBDg2i_6",
+  "name": "Regal 2 · Fachboden links 4",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3vOvIeY8rTaxOYYNUr3Up5",
+  "name": "Regal 2 · Fachboden rechts 1",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "37CvO9FQbQuQSQ6HPdi$BA",
+  "name": "Regal 2 · Fachboden rechts 2",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1deQYaoUjVTRj9ddI3DD4y",
+  "name": "Regal 2 · Mittelstiel",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1sACZ3vaHQPvIdoN05Fgx3",
+  "name": "Regal 2 · Raumstiel",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "2SkbXVXmLNzhJcxaRzLo_x",
+  "name": "Regal 2 · Wandstiel",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "2g_zCC9HbLTuA0_kN6NX85",
+  "name": "Regal 3 · Boden",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0u8o2GOxTOyOJkHXqoSAB9",
+  "name": "Regal 3 · Deckel",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3R8OFjjMfHcATB_pvAD8hz",
+  "name": "Regal 3 · Fachboden Stauraum",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "2yVBOIOyjRPfcNMiBJNnto",
+  "name": "Regal 3 · Fachboden unter Mikrowelle 1",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0Ivrtwo$LOPeVSPmRKrYRh",
+  "name": "Regal 3 · Fachboden unter Mikrowelle 2",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0eVqRgnofK6BOvNWKeYJJA",
+  "name": "Regal 3 · Fachboden über Mikrowelle 2",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "25V$Q$QRHQvvwskIrBygSo",
+  "name": "Regal 3 · Rückwand oben",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "2Y2fan9FDHp90PZwn5tfSD",
+  "name": "Regal 3 · Rückwand unten",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "234cCkRJ1UJxPZVxvmEJDc",
+  "name": "Regal 3 · Seite links",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1yslc6HgHH1vW$IyKBG4wH",
+  "name": "Regal 3 · Seite rechts",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "3hnOwpOijQLfFB3Vz7Qc90",
+  "name": "Regal 3 · Sockelblende",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "1uyqcMAz1UMOlYkymP5BFJ",
+  "name": "Stuhl · Lehne",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0ZH3ia7cLI0e26T6lCdtO8",
+  "name": "Stuhl · Sitz",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1qynbo2$1Idwls2S2jVcCc",
+  "name": "Theke (Chromstahl) · Abdeckung",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "0Xx1Q5hNnTpwdVshZUp5gg",
+  "name": "Theke (Chromstahl) · Korpus",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": false
+ },
+ {
+  "guid": "2bqImjsODPs9azMumNLzpj",
+  "name": "Theke · Abhängung links",
+  "floor": "DECKE",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "0IFqHws8DJiQEIyBVWbt$2",
+  "name": "Theke · Boden",
+  "floor": "RAUM",
+  "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "1SHqC$$4bOGhd9jKfGjeIX",
+  "name": "Theke · Decke",
+  "floor": "DECKE",
+  "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "07WuVOOaDJ$wm0tZ9L1zvt",
+  "name": "Theke · Fliesenspiegel",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "2$U9x0KqTSN8TkKTG8ogYk",
+  "name": "Theke · Wand hinter den Regalen",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "1lt9q$Bw1OzAOJJE3tkWJF",
+  "name": "Theke · Wand rechts vom Eingang",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "1WKbbPyvnVgub1J2$GrkuM",
+  "name": "Tiefkühltruhe",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3aH0N8uenOVgw_E7uSxq$m",
+  "name": "Wandablage (Chromstahl)",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2bDgiWMhrU38q_WOT1Jxq4",
+  "name": "Wandablage · Konsole 1",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1wKz4XI7rJQPoTBeEsLjQF",
+  "name": "Wandablage · Konsole 2",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2yMwAk8WfRbe7LnqNukdcM",
+  "name": "Wanduhr",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1CNBvcuSXT_w3D9LF3scas",
+  "name": "Wasserspender",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2ikEtDCrbR_h08ZX8jbzaV",
+  "name": "Wasserspender · Front unten",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0xGgsDOozTY9THHg5BeZky",
+  "name": "Wasserspender · Kopf",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0E5Vy64C9GRhKOHTkvmaS7",
+  "name": "Wasserspender · Zapfnische",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ }
+]

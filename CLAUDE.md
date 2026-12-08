@@ -27,6 +27,14 @@ Deploy über GitHub Actions (`.github/workflows/deploy.yml`) — veröffentlicht
   Repo. Eigener Abschnitt weiter unten — **vor einer Änderung dort lesen.**
   Inhalte sind fiktive Beispiele (Nadja Keller, Marco Brunner) – keine echten
   Personendaten eintragen.
+- `docs/kantine/` = Kantinen-Regale, Masse aus Blender (`kantine-src/modell.py`).
+  `index.html` ist die Visualisierung (three.js, mitgebündelt in
+  `visualisierung.js`, Quelle `kantine-src/visualisierung.mjs`); `ifc/` das
+  massgenaue IFC-Modell mit **demselben Viewer** wie `docs/altbau/`
+  (`../../altbau/viewer.js`, Unterschiede in `altbau-src/kantine.json`) — wer
+  `altbau-src/` ändert, prüft beide Seiten. Ablauf: `kantine-src/README.md`.
+  Blender dafür **nie mit `--factory-startup`** starten (räumt die
+  Bonsai-Pakete weg).
 - Die **leeren Startordner** (Grundgerüst + Aufgabe) liegen im eigenen Repo
   `stayingclean/ki-tasks` und werden dort per Action nach
   `stayingclean.github.io/ki-tasks/<aufgabe>.zip` gebaut. Die Anleitung verlinkt

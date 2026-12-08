@@ -1,0 +1,97 @@
+{
+ "config": {
+  "name": "Regale-Kantine",
+  "groups": [
+   [
+    "NEU",
+    "Neue Regale",
+    0
+   ],
+   [
+    "BESTAND",
+    "Bestehendes Mobiliar",
+    0
+   ],
+   [
+    "RAUM",
+    "Raum: Boden und Wände",
+    0
+   ],
+   [
+    "DECKE",
+    "Decke",
+    0
+   ]
+  ],
+  "only": "NEU",
+  "walkGroup": "RAUM",
+  "noWalk": [
+   "NEU",
+   "BESTAND",
+   "DECKE"
+  ],
+  "hidden": [
+   "DECKE"
+  ],
+  "walkFloor": "Boden",
+  "walkPrefer": "Theke"
+ },
+ "ersetzen": [
+  [
+   "<title>Altbau · CAD-Arbeitsplatz</title>",
+   "<title>Regale Kantine · 3D-Modell</title>"
+  ],
+  [
+   "content=\"IFC-Modell erkunden, Eigenschaften lesen, messen, schneiden und durch das Gebäude gehen.\"",
+   "content=\"Neue Regale der Kantine als 3D-Modell: drehen, messen, schneiden und Bauteile mit Massen anklicken.\""
+  ],
+  [
+   "<small>IFC · 2’249 Bauteile</small><h1>ALTBAU <span>/ CAD-Arbeitsplatz</span></h1>",
+   "<small>IFC · 83 Bauteile</small><h1>REGALE KANTINE <span>/ 3D-Modell</span></h1>"
+  ],
+  [
+   "<h2>Geschosse & Bauteile</h2>",
+   "<h2>Gruppen & Bauteile</h2>"
+  ],
+  [
+   "<button id=\"eg\">Nur EG</button>",
+   "<button id=\"eg\">Nur neue Regale</button>"
+  ],
+  [
+   "<option value=\"\">Alle Geschosse</option>",
+   "<option value=\"\">Alle Gruppen</option>"
+  ],
+  [
+   "aria-label=\"Nach Geschoss filtern\"",
+   "aria-label=\"Nach Gruppe filtern\""
+  ],
+  [
+   "<a id=\"ifc-download\" href=\"./model.ifc\" download=\"Altbau.ifc\">IFC-Datei herunterladen</a>",
+   "<a id=\"ifc-download\" href=\"./model.ifc\" download=\"Regale-Kantine.ifc\">IFC-Datei herunterladen</a>"
+  ],
+  [
+   "<p class=\"help\">Rekonstruktion aus Plänen und Fotos. Einrichtung und Details teilweise angenähert.</p>",
+   "<p class=\"help\">Die drei neuen Regale folgen dem Ausführungsplan (Fertigmasse in mm). Raum, Deckenhöhe (ca. 3,0 m) und bestehendes Mobiliar sind aus Fotos geschätzt; ein Klick auf ein Bauteil zeigt unter «Geschaetzt», was davon gilt. Der Mikrowellenplatz mit Regal 3 liegt in einem anderen Raumteil – seine Lage zur Theke ist im Modell nicht bekannt. Die Decke ist zu Beginn ausgeblendet.</p>"
+  ],
+  [
+   "<label>Startgeschoss <select id=\"walk-floor\"></select></label>",
+   "<label>Startbereich <select id=\"walk-floor\"></select></label>"
+  ],
+  [
+   "IFC-Modell wird geladen …",
+   "3D-Modell wird geladen …"
+  ],
+  [
+   "<a href=\"https://thatopen.com/\">That Open</a>",
+   "<a href=\"https://thatopen.com/\">That Open</a> · <a href=\"../../altbau/viewer.js.LEGAL.txt\">Lizenzen</a>"
+  ],
+  [
+   "<script type=\"module\" src=\"./viewer.js\"></script>",
+   "<script type=\"module\" src=\"../../altbau/viewer.js\"></script>"
+  ],
+  [
+   "<a href=\"../\">Toolbox</a>",
+   "<a href=\"../\">Visualisierung</a> · <a href=\"../../\">Toolbox</a>"
+  ]
+ ]
+}

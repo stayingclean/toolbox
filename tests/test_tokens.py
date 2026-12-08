@@ -55,6 +55,7 @@ MIGRIERT: dict[str, set[str]] = {
     "docs/index.html": set(),
     "docs/skill-vorschlagen.html": set(),
     "docs/claude-anleitung/stil.css": set(),
+    "docs/kantine/index.html": set(),
     # Die Seite laedt keine Schrift von aussen und ueberschreibt darum beide
     # Schrift-Token (siehe test_plakat_ueberschreibt_die_schrift_tokens).
     "docs/plakat.html": {"--font-body", "--font-display"},
@@ -276,6 +277,7 @@ AUSGENOMMEN: dict[str, str] = {
     "docs/skillsliste.html": "muss in sich geschlossen bleiben (ohne Netz benutzbar)",
     "docs/flyer-editor.html": "exportiert sich selbst als Datei, alles muss im Dokument stehen",
     "docs/neutral_flyer.html": "blosse Weiterleitung",
+    "docs/kantine/ifc/index.html": "aus altbau-src/viewer.html gebaut, teilt Viewer und Farbschema mit docs/altbau/",
 }
 
 
