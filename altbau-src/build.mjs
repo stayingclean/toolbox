@@ -7,3 +7,12 @@ await fs.copyFile(new URL('./node_modules/@thatopen/fragments/dist/Worker/worker
 const html=(await fs.readFile(new URL('./viewer.html',import.meta.url),'utf8')).trimEnd()+'\n';
 await fs.writeFile(new URL('index.html',dest),html);
 await fs.writeFile(new URL('../altbau-viewer.html',import.meta.url),html);
+
+// docs/kantine/ifc/ benutzt denselben Viewer (../../altbau/viewer.js) mit eigenem Modell.
+// Die Seite entsteht aus viewer.html; jede Ersetzung muss genau einmal greifen,
+// sonst bricht der Build ab, statt still eine Altbau-Zeile stehen zu lassen.
+const kantine=JSON.parse(await fs.readFile(new URL('./kantine.json',import.meta.url),'utf8'));
+let page=html;
+for(const[alt,neu]of kantine.ersetzen){const n=page.split(alt).length-1;if(n!==1)throw Error(`kantine.json: «${alt}» kommt ${n}-mal vor, erwartet genau einmal`);page=page.replace(alt,()=>neu);}
+page=page.replace('</body>',()=>`<script type="application/json" id="viewer-config">${JSON.stringify(kantine.config)}</script></body>`);
+await fs.writeFile(new URL('../docs/kantine/ifc/index.html',import.meta.url),page);

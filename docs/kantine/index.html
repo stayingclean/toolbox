@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regale Kantine · Visualisierung</title>
+<meta name="description" content="Die neuen Regale der Kantine in 3D: Regal 1 + 2 an der Theke und Regal 3 für die Mikrowellen, mit verstellbarer Blende.">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font-body);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button,input{font:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+h1{font-family:var(--font-display);font-size:21px;margin:0;font-weight:600}
+h1 span{color:var(--muted);font-weight:400}
+[role=tablist]{display:flex;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px}
+[role=tab]{border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:7px;cursor:pointer;font-weight:500;min-height:40px}
+[role=tab][aria-selected=true]{background:var(--accent);color:var(--card)}
+[role=tab]:hover:not([aria-selected=true]){background:var(--accent-tint);color:var(--accent-dark)}
+main{display:grid;grid-template-columns:1fr 320px;min-height:0}
+#ansicht{position:relative;min-height:0;background:var(--border)}
+#ansicht canvas{display:block;width:100%;height:100%;touch-action:none}
+#laden{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+#voreinstellungen{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+#voreinstellungen button,.knopf{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#voreinstellungen button:hover,.knopf:hover{border-color:var(--accent);color:var(--accent-dark)}
+.hinweis-steuerung{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);background:var(--card);padding:3px 8px;border-radius:6px;opacity:.9}
+aside{overflow:auto;background:var(--card);border-left:1px solid var(--border);padding:18px 20px;display:flex;flex-direction:column;gap:18px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:600}
+section p{margin:6px 0;font-size:14px}
+label.zeile{display:flex;align-items:center;gap:10px;margin:6px 0;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.wert{font-variant-numeric:tabular-nums;font-weight:600}
+.massliste{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:8px 0}
+.massliste dt{color:var(--muted)}
+.massliste dd{margin:0;font-variant-numeric:tabular-nums}
+.klein{font-size:13px;color:var(--muted)}
+.farbe{display:flex;align-items:center;gap:10px}
+input[type=color]{width:44px;height:32px;border:1px solid var(--border);border-radius:6px;background:var(--card);padding:2px}
+a{color:var(--accent-dark)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);font-size:13px}
+.footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:4px}
+.footer-credit{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;transition:color .15s ease}
+.footer-credit:hover{color:var(--accent)}
+.footer-avatar{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);object-fit:cover;display:block}
+.footer-coffee{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;transition:color .15s ease}
+.footer-coffee:hover{color:var(--accent)}
+@media (max-width:480px){.footer-sep{display:none}}
+@media (max-width:820px){
+  body{overflow:auto;display:block}
+  header{padding:10px 14px}
+  main{display:flex;flex-direction:column}
+  #ansicht{height:62vh;height:62dvh}
+  aside{border-left:0;border-top:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Regale Kantine <span>· Visualisierung</span></h1>
+  <div role="tablist" aria-label="Regale">
+    <button role="tab" id="tab-theke" data-tab="theke" aria-controls="ansicht" aria-selected="true">Regal 1 + 2</button>
+    <button role="tab" id="tab-mikro" data-tab="mikro" aria-controls="ansicht" aria-selected="false" tabindex="-1">Regal 3</button>
+  </div>
+</header>
+<main>
+  <div id="ansicht" role="tabpanel" aria-label="3D-Ansicht der Regale">
+    <div id="laden">3D-Ansicht wird geladen …</div>
+    <div id="voreinstellungen" aria-label="Blickwinkel"></div>
+    <div class="hinweis-steuerung">Ziehen: drehen · Rechts ziehen: verschieben · Rad: zoomen</div>
+  </div>
+  <aside>
+    <section data-nur="theke">
+      <h2>Regal 1 + 2</h2>
+      <p>Regal 1 hängt über der Ablage an der Wand, Regal 2 steht auf der Theke. Im untersten Fach links liegt der Zigaretten-Auszug.</p>
+    </section>
+    <section data-nur="mikro" hidden>
+      <h2>Regal 3</h2>
+      <p>Mikrowellenregal 700 × 2000 × 450: unten zwei Fächer Stauraum, darüber die beiden Mikrowellen auf 850 und 1269, oben Geschirr und Becher.</p>
+    </section>
+
+    <section data-nur="theke" aria-labelledby="blende-titel">
+      <h2 id="blende-titel">Blende an Regal 2</h2>
+      <label class="zeile"><input type="checkbox" id="blende-zeigen" checked> Blende zeigen</label>
+      <label for="strichbreite">Strichbreite <span class="wert" id="strichbreite-wert">100 mm</span></label>
+      <input type="range" id="strichbreite" min="40" max="200" step="5" value="100">
+      <p class="klein">Die Aussenmasse folgen dem Regal (1700 × 1180) und bleiben fest. Die Rundung der Aussenecken wächst mit der Strichbreite, der Unterbruch bleibt bei 480–720 über der Theke.</p>
+      <p id="plan-hinweis" class="klein" hidden>Abweichend vom Ausführungsplan (100 mm). <button type="button" class="knopf" id="strich-plan">Auf 100 mm zurück</button></p>
+      <dl class="massliste">
+        <dt>Teil oben</dt><dd id="teil-oben">—</dd>
+        <dt>Teil unten</dt><dd id="teil-unten">—</dd>
+      </dl>
+      <div class="farbe"><input type="color" id="blendenfarbe" value="#4d80c3" aria-label="Farbe der Blende"><span class="klein">Farbe: Blau wie auf dem Logo, Farbcode noch offen</span></div>
+    </section>
+
+    <section>
+      <h2>Anzeige</h2>
+      <label class="zeile"><input type="checkbox" id="waren" checked> Waren einräumen (Beispiele)</label>
+      <label class="zeile"><input type="checkbox" id="bestand" checked> Bestehendes Mobiliar</label>
+      <button type="button" class="knopf" id="bild">Ansicht als Bild speichern</button>
+    </section>
+
+    <section>
+      <h2>Was hier genau ist</h2>
+      <p class="klein">Die Regale haben die Masse aus dem Ausführungsplan. Raum, Deckenhöhe (ca. 3 m), Farben und das bestehende Mobiliar sind aus Fotos geschätzt. Die Waren sind Platzhalter.</p>
+      <p class="klein"><a href="ifc/">Massgenaues Modell mit Messwerkzeug</a> (IFC, jedes Bauteil mit Massen)</p>
+    </section>
+
+    <footer>
+      <div class="footer-links">
+        <a class="footer-credit" href="https://github.com/stayingclean" target="_blank" rel="noopener">
+          <img class="footer-avatar" src="https://github.com/stayingclean.png?size=80" alt="stayingclean" loading="lazy" width="28" height="28">
+          <span>Erstellt von stayingclean</span>
+        </a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a class="footer-coffee" href="https://buymeacoffee.com/stayingclean" target="_blank" rel="noopener">
+          <span aria-hidden="true">☕</span><span>Kaffee spendieren</span>
+        </a>
+      </div>
+      <p class="klein">3D mit <a href="LICENSE-three.txt">three.js</a> (MIT) · <a href="../">Toolbox</a></p>
+    </footer>
+  </aside>
+</main>
+<script type="module" src="visualisierung.js"></script>
+</body>
+</html>
