@@ -27,11 +27,13 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Zwei Jobs statt einem: Im selben Job fragte deploy-pages die API wenige
+# Zehntelsekunden nach dem Upload nach dem Artefakt und bekam ab und zu eine
+# leere Liste ("Found 0 artifact(s)", so am 2026-11-28 und 2026-12-06). Der
+# Wechsel auf einen neuen Runner gibt der API die Zeit, das Artefakt zu
+# fuehren. Nicht wieder zusammenlegen.
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -81,6 +83,13 @@ jobs:
         with:
           path: ./docs
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
