@@ -51,11 +51,20 @@ function rauschen(ctx, px, staerke, rnd, groesse = 1) {
   if (groesse > 1) { ctx.globalAlpha = 0.5; ctx.drawImage(ctx.canvas, 0, 0, px / groesse, px / groesse, 0, 0, px, px); ctx.globalAlpha = 1; }
 }
 
-// Eiche lackiert: Maserung läuft entlang u (Längsrichtung des Bretts).
-function holzTextur(basis, hell, dunkel, seed, meter = 1.2) {
+// Holz: Maserung läuft entlang u (Längsrichtung des Bretts). `lamellen`:
+// Breite der verleimten Lamellen in Metern (Massivholzplatte), sonst 0.
+function holzTextur(basis, hell, dunkel, seed, meter = 1.2, lamellen = 0) {
   return textur(512, meter, (ctx, px) => {
     const rnd = zufall(seed);
     ctx.fillStyle = basis; ctx.fillRect(0, 0, px, px);
+    if (lamellen) {               // Lamellen quer zur Faser leicht verschieden im Ton
+      const b = lamellen / meter * px;
+      for (let y = 0; y < px; y += b) {
+        const c = new THREE.Color(basis); c.offsetHSL((rnd() - 0.5) * 0.012, (rnd() - 0.5) * 0.06, (rnd() - 0.5) * 0.07);
+        ctx.fillStyle = '#' + c.getHexString(); ctx.fillRect(0, y, px, b);
+        ctx.fillStyle = 'rgba(120,90,55,0.10)'; ctx.fillRect(0, y, px, 1);
+      }
+    }
     for (let i = 0; i < 230; i++) {
       const y = rnd() * px, h = 0.4 + rnd() * 2.2;
       ctx.strokeStyle = rnd() < 0.55 ? dunkel : hell;
@@ -69,10 +78,10 @@ function holzTextur(basis, hell, dunkel, seed, meter = 1.2) {
       }
       ctx.stroke();
     }
-    // Markstrahlen der Eiche: kurze helle Flecken
-    for (let i = 0; i < 90; i++) {
-      ctx.globalAlpha = 0.10 + rnd() * 0.12; ctx.fillStyle = hell;
-      ctx.fillRect(rnd() * px, rnd() * px, 4 + rnd() * 18, 1 + rnd() * 1.5);
+    // Markstrahlen (bei Buche fein und dunkler): kurze Flecken
+    for (let i = 0; i < 160; i++) {
+      ctx.globalAlpha = 0.08 + rnd() * 0.10; ctx.fillStyle = rnd() < 0.6 ? dunkel : hell;
+      ctx.fillRect(rnd() * px, rnd() * px, 2 + rnd() * 6, 1 + rnd() * 1.2);
     }
     ctx.globalAlpha = 1;
     rauschen(ctx, px, 10, rnd);
@@ -96,6 +105,61 @@ function fliesenTextur({fliese, fuge, basis, varianz, seed, meter, fugeBreite, r
   });
 }
 
+// Porphyrplatten: Reihen verschiedener Höhe, Platten verschiedener Länge,
+// rotbraun bis grau, helle Fugen (Fotos Thekenbereich).
+function porphyrTextur() {
+  return textur(1024, 2.4, (ctx, px) => {
+    const rnd = zufall(21), m = px / 2.4, fuge = 0.012 * m;
+    const toene = ['#8b5a49', '#7c4c3e', '#946452', '#6f4a40', '#a06c58', '#85605a', '#7a5a52', '#996049'];
+    ctx.fillStyle = '#a8998c'; ctx.fillRect(0, 0, px, px);
+    const reihen = [0.40, 0.30, 0.35, 0.40, 0.30, 0.35, 0.30];   // Summe 2,4 m
+    let y = 0;
+    for (const h of reihen) {
+      let x = -rnd() * 0.3 * m;
+      while (x < px) {
+        const l = (0.30 + rnd() * 0.35) * m;
+        const c = new THREE.Color(toene[Math.floor(rnd() * toene.length)]); c.offsetHSL(0, 0, (rnd() - 0.5) * 0.06);
+        ctx.fillStyle = '#' + c.getHexString();
+        ctx.fillRect(x + fuge / 2, y + fuge / 2, l - fuge, h * m - fuge);
+        if (x + l > px) {          // nahtlos: Überhang links wiederholen
+          ctx.fillRect(x + fuge / 2 - px, y + fuge / 2, l - fuge, h * m - fuge);
+        }
+        x += l;
+      }
+      y += h * m;
+    }
+    for (let i = 0; i < 2500; i++) {   // Körnung des Steins
+      ctx.fillStyle = `rgba(${rnd() < 0.5 ? '40,25,20' : '200,180,170'},${0.08 + rnd() * 0.12})`;
+      ctx.fillRect(rnd() * px, rnd() * px, 1 + rnd() * 3, 1 + rnd() * 3);
+    }
+    rauschen(ctx, px, 12, rnd);
+  });
+}
+
+function rasterTextur() {
+  return textur(256, 0.6, (ctx, px) => {
+    ctx.fillStyle = '#efefed'; ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = '#c9c9c5'; ctx.fillRect(0, 0, px, 2); ctx.fillRect(0, 0, 2, px);
+    rauschen(ctx, px, 6, zufall(13));
+  });
+}
+
+// Holzkassettendecke: dunkle Felder zwischen helleren Rippen.
+function kassettenTextur() {
+  return textur(512, 1.2, (ctx, px) => {
+    const rnd = zufall(17);
+    ctx.fillStyle = '#3e2a1d'; ctx.fillRect(0, 0, px, px);
+    for (const [x, y] of [[0, 0], [px / 2, 0], [0, px / 2], [px / 2, px / 2]]) {
+      ctx.fillStyle = '#5c3d28'; ctx.fillRect(x + 10, y + 10, px / 2 - 20, px / 2 - 20);
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = `rgba(30,18,10,${0.1 + rnd() * 0.15})`;
+        ctx.fillRect(x + 10, y + 10 + rnd() * (px / 2 - 20), px / 2 - 20, 1 + rnd() * 2);
+      }
+    }
+    rauschen(ctx, px, 8, rnd);
+  });
+}
+
 function putzTextur(farbe, seed) {
   return textur(256, 0.8, (ctx, px) => {
     ctx.fillStyle = farbe; ctx.fillRect(0, 0, px, px);
@@ -103,28 +167,29 @@ function putzTextur(farbe, seed) {
   });
 }
 
-// Sichtbeton mit senkrechter Bretterschalung und Ankerlöchern (Foto Regal 3).
-function betonTextur() {
+// Sichtbeton mit senkrechter Bretterschalung und Ankerlöchern (Fotos
+// Mikrowellenplatz): weiss gestrichen in den Nischen, roh im Gang.
+function betonTextur(basis, brett, lunker, seed) {
   return textur(1024, 2.0, (ctx, px) => {
-    const rnd = zufall(7), m = px / 2.0;
-    ctx.fillStyle = '#d6cfc2'; ctx.fillRect(0, 0, px, px);
+    const rnd = zufall(seed), m = px / 2.0;
+    ctx.fillStyle = basis; ctx.fillRect(0, 0, px, px);
     let x = 0;
     while (x < px) {
-      const b = (0.09 + rnd() * 0.06) * m;
-      ctx.fillStyle = `rgba(${120 + rnd() * 40},${110 + rnd() * 40},${95 + rnd() * 30},${0.05 + rnd() * 0.07})`;
+      const b = (0.09 + rnd() * 0.05) * m;
+      ctx.fillStyle = `rgba(${brett},${0.03 + rnd() * 0.06})`;
       ctx.fillRect(x, 0, b, px);
-      ctx.fillStyle = 'rgba(90,80,70,0.18)'; ctx.fillRect(x, 0, 1.5, px);
+      ctx.fillStyle = `rgba(${brett},0.22)`; ctx.fillRect(x, 0, 1.5, px);
       x += b;
     }
-    for (let i = 0; i < 260; i++) {           // Lunker
-      ctx.fillStyle = `rgba(70,62,55,${0.25 + rnd() * 0.4})`;
-      ctx.beginPath(); ctx.arc(rnd() * px, rnd() * px, 0.6 + rnd() * 2.2, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 220; i++) {           // Lunker
+      ctx.fillStyle = `rgba(${lunker},${0.25 + rnd() * 0.45})`;
+      ctx.beginPath(); ctx.arc(rnd() * px, rnd() * px, 0.6 + rnd() * 2.0, 0, Math.PI * 2); ctx.fill();
     }
-    for (const ax of [0.25, 1.25]) for (const ay of [0.5, 1.5]) {   // Ankerlöcher
-      ctx.fillStyle = 'rgba(150,145,138,0.9)'; ctx.beginPath(); ctx.arc(ax * m, ay * m, 0.012 * m, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(80,75,70,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+    for (const ax of [0.3, 1.3]) for (const ay of [0.45, 1.45]) {   // Ankerlöcher
+      ctx.fillStyle = 'rgba(175,172,165,0.95)'; ctx.beginPath(); ctx.arc(ax * m, ay * m, 0.012 * m, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,85,80,0.45)'; ctx.lineWidth = 2; ctx.stroke();
     }
-    rauschen(ctx, px, 16, rnd, 2);
+    rauschen(ctx, px, 10, rnd, 2);
   });
 }
 
@@ -140,33 +205,44 @@ function gebuerstetTextur() {
 }
 
 // --- Materialien: Schlüssel wie `farbe` in modell.py ----------------------
-const eicheMap = holzTextur('#c9a373', '#e2c595', '#8f6a3f', 3);
-const birkeMap = holzTextur('#e6d2ad', '#f3e4c6', '#bfa47a', 5, 0.9);
-const larcheMap = holzTextur('#a0662f', '#c08447', '#6b3e17', 9, 1.6);
+// Buche massiv, natur, durchgehende Lamellen, matt lackiert (#d9b98a).
+const bucheMap = holzTextur('#d9b98a', '#e8cfa5', '#b38e60', 3, 1.2, 0.045);
+const larcheMap = holzTextur('#b3743a', '#cc8d4f', '#7a4519', 9, 1.6);
 const brushed = gebuerstetTextur();
 const std = (o) => new THREE.MeshStandardMaterial(o);
 const MATERIAL = {
-  eiche: std({map: eicheMap, roughness: 0.55}),
-  eiche_hell: std({map: eicheMap, color: '#fff6ea', roughness: 0.55}),
-  auszug: std({map: birkeMap, roughness: 0.6}),
-  chrom: std({color: '#d4d7da', metalness: 0.9, roughness: 0.32, roughnessMap: brushed}),
-  chrom_dunkel: std({color: '#8b8f94', metalness: 0.8, roughness: 0.4}),
-  fliese: std({map: fliesenTextur({fliese: '#cdcecb', fuge: '#f0f0ec', varianz: 0.03, seed: 2, meter: 0.15, fugeBreite: 6}), roughness: 0.25}),
-  putz: std({map: putzTextur('#ece7de', 4), roughness: 0.95}),
-  boden_theke: std({map: fliesenTextur({fliese: '#8a5a43', fuge: '#4c3a30', basis: ['#7b4a35', '#93624a', '#86543c', '#9b6b50'], varianz: 0.05, seed: 6, meter: 0.30, fugeBreite: 5, rauschStaerke: 14}), roughness: 0.7}),
-  boden_mikro: std({map: putzTextur('#5a3c2b', 8), roughness: 0.32}),
-  beton: std({map: betonTextur(), roughness: 0.9}),
+  buche: std({map: bucheMap, roughness: 0.62}),
+  // Chromstahl spiegelt vor allem die Umgebung: ohne höhere Intensität wirkt er grau.
+  chrom: std({color: '#dfe2e5', metalness: 0.85, roughness: 0.3, roughnessMap: brushed, envMapIntensity: 3.2}),
+  chrom_dunkel: std({color: '#a2a6ab', metalness: 0.8, roughness: 0.4, envMapIntensity: 2.6}),
+  fliese: std({map: fliesenTextur({fliese: '#c9cbc8', fuge: '#f2f2ee', varianz: 0.025, seed: 2, meter: 0.175, fugeBreite: 5}), roughness: 0.22}),
+  putz: std({map: putzTextur('#efede8', 4), roughness: 0.95}),
+  boden_theke: std({map: porphyrTextur(), roughness: 0.6}),
+  boden_kueche: std({map: fliesenTextur({fliese: '#9d9d99', fuge: '#7f7f7b', varianz: 0.04, seed: 19, meter: 0.30, fugeBreite: 4}), roughness: 0.5}),
+  boden_mikro: std({map: putzTextur('#4a3027', 8), roughness: 0.28}),
+  beton: std({map: betonTextur('#ebe9e3', '150,145,135', '80,75,70', 7), roughness: 0.9}),
+  beton_roh: std({map: betonTextur('#8e8a83', '60,55,50', '40,38,35', 23), roughness: 0.95}),
   decke: std({color: '#f3f3f1', roughness: 0.95}),
+  decke_raster: std({map: rasterTextur(), roughness: 0.95}),
+  holz_decke: std({map: kassettenTextur(), roughness: 0.8}),
   holz: std({map: larcheMap, roughness: 0.6}),
   glas: new THREE.MeshPhysicalMaterial({color: '#cfe2e8', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false}),
   glas_dunkel: std({color: '#151618', roughness: 0.08, metalness: 0.3}),
   schwarz: std({color: '#1d1e20', roughness: 0.4}),
-  silber: std({color: '#c3c6ca', metalness: 0.6, roughness: 0.35}),
+  silber: std({color: '#c8cbcf', metalness: 0.6, roughness: 0.35, envMapIntensity: 2.2}),
   weiss: std({color: '#eeede9', roughness: 0.45}),
+  grau: std({color: '#c9c9c6', roughness: 0.5}),
   gruen: std({color: '#3f6a54', roughness: 0.85}),
-  blende: std({color: '#4d80c3', roughness: 0.45}),
+  signal: std({color: '#1d8c4c', emissive: '#0d4a26', roughness: 0.4}),
+  lila: std({color: '#8e3a9c', roughness: 0.4}),
+  limette: std({color: '#a9cc45', roughness: 0.4}),
+  matte: std({color: '#323436', roughness: 1}),
+  rohr: std({color: '#d24c1c', roughness: 0.45}),
+  oberlicht: new THREE.MeshBasicMaterial({color: '#ffffff'}),
+  leuchte: new THREE.MeshBasicMaterial({color: '#fffbea'}),
+  blende: std({color: '#5f8fd0', roughness: 0.45}),
 };
-const HOLZ = new Set(['eiche', 'eiche_hell', 'auszug', 'holz']);
+const HOLZ = new Set(['buche', 'holz']);
 
 // Quader mit UVs in Metern; bei Holz läuft die Maserung entlang der längsten Kante.
 function quaderGeometrie(w, h, d, holz, rnd) {
@@ -231,30 +307,32 @@ for (const teil of szene.teile) {
     const holz = HOLZ.has(teil.farbe);
     mesh = new THREE.Mesh(quaderGeometrie(x1 - x0, z1 - z0, t1 - t0, holz, holz ? zufall(Math.round(x0 * 1e4 + z0 * 1e3)) : null), mat);
     mesh.position.set((x0 + x1) / 2, (z0 + z1) / 2, (t0 + t1) / 2);
+  } else if (teil.form === 'prisma') {
+    // Grundriss (x, t) → Shape (x, -t), extrudiert nach oben; die Drehung
+    // legt Shape-y auf -t und die Extrusion auf die Höhe (keine Spiegelung).
+    const form = new THREE.Shape(teil.punkte.map(([x, t]) => new THREE.Vector2(x, -t)));
+    const [z0, z1] = teil.z;
+    const geo = new THREE.ExtrudeGeometry(form, {depth: z1 - z0, bevelEnabled: false, curveSegments: 1});
+    geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)));
+    geo.translate(0, z0, 0);
+    mesh = new THREE.Mesh(geo, mat);
   } else {
     const [a, b] = teil.z;
     mesh = new THREE.Mesh(new THREE.CylinderGeometry(teil.radius, teil.radius, b - a, 32), mat);
     if (teil.achse === 'z') mesh.position.set(teil.mitte[0], (a + b) / 2, teil.mitte[1]);
-    else { mesh.rotation.x = Math.PI / 2; mesh.position.set(teil.mitte[0], teil.mitte[1], (a + b) / 2); }
+    else if (teil.achse === 'wand') { mesh.rotation.x = Math.PI / 2; mesh.position.set(teil.mitte[0], teil.mitte[1], (a + b) / 2); }
+    else { mesh.rotation.z = Math.PI / 2; mesh.position.set((a + b) / 2, teil.mitte[1], teil.mitte[0]); }
   }
   mesh.name = teil.name;
   // Decken verschwinden, sobald die Kamera höher steht (sonst versperren sie
   // beim Blick von oben die Regale).
-  if (teil.gruppe === 'DECKE') decken.push([mesh, teil.z[0]]);
-  mesh.castShadow = !['RAUM', 'DECKE'].includes(teil.gruppe) || /Pfosten|Pfeiler|Wandscheibe/.test(teil.name);
+  if (teil.gruppe === 'DECKE') decken.push([mesh, teil.achse === 'x' ? teil.mitte[1] - teil.radius : teil.z[0]]);
+  mesh.castShadow = teil.gruppe !== 'DECKE' && !['oberlicht', 'leuchte', 'glas'].includes(teil.farbe);
   mesh.receiveShadow = true;
   if (teil.gruppe === 'BESTAND') bestand.push(mesh);
   gruppen[bereichVon(teil.bereich)].add(mesh);
 }
 
-// Deckenleuchten als helle Scheiben (Fotos): Stimmung, keine Lichtplanung.
-for (const [bereich, y, punkte] of [['theke', 2.995, [[0.6, 1.4], [2.2, 1.4], [0.6, 2.8], [2.2, 2.8]]], ['mikro', 3.295, [[6.4, 1.0], [7.3, 1.0], [8.2, 1.0], [6.9, 2.1], [7.9, 2.1]]]]) {
-  for (const [x, z] of punkte) {
-    const l = new THREE.Mesh(new THREE.CircleGeometry(0.09, 32), new THREE.MeshBasicMaterial({color: '#fffdf4'}));
-    l.rotation.x = Math.PI / 2; l.position.set(x, y, z);
-    gruppen[bereich].add(l);
-  }
-}
 
 // --- Waren in den Fächern -------------------------------------------------
 const FARBEN = {
@@ -301,8 +379,9 @@ for (const f of szene.faecher) {
 }
 
 // --- Blende Regal 2 -------------------------------------------------------
-// Ausführungsplan S. 5: Strichbreite 100, Aussenecken R = Strichbreite,
-// Unterbruch 480–720 über der Theke, Mittelstiel mittig auf 850 ab Wand.
+// Änderungen 15.12.2026: Strichbreite 150, Aussenecken R = Strichbreite,
+// Unterbruch 480–720 über der Theke, Mittelstiel mittig auf 850 ab Wand
+// (bei 150 also 775–925), Innenecken scharf.
 // Die Aussenmasse 1700 × 1180 folgen dem Regal und bleiben fest.
 const THEKE = 0.910, OBEN = THEKE + 1.180, LAENGE = 1.700, MITTE = 0.850;
 const BLENDE_X = 1.770 + 0.005 + 0.265, DICKE = 0.015;
@@ -354,22 +433,24 @@ function blendeBauen(w) {
 }
 
 // --- Ansichten ------------------------------------------------------------
+const MX = szene.mikro_x;   // Mitte der Mikrowellennische (modell.py)
 const ANSICHTEN = {
   theke: {
     licht: [[-1.0, 4.2, 4.5], [1.2, 1.0, 0.6]],
     voreinstellungen: {
-      'Von vorne': [[1.15, 1.75, 4.1], [1.15, 1.45, 0.4]],
-      'Vom Eingang (Blende)': [[3.55, 1.6, 2.7], [1.85, 1.45, 0.8]],
-      'Thekenseite': [[-0.4, 1.65, 2.6], [1.6, 1.5, 0.6]],
+      'Von vorne': [[1.2, 1.75, 4.5], [1.2, 1.5, 0.4]],
+      'Thekenseite': [[-1.7, 1.75, 1.45], [1.2, 1.5, 0.4]],
+      'Vom Eingang (Blende)': [[3.6, 1.7, 3.5], [1.95, 1.45, 0.85]],
       'Von oben': [[1.2, 4.6, 3.4], [1.2, 1.0, 0.9]],
     },
   },
   mikro: {
-    licht: [[5.2, 4.4, 4.2], [6.8, 1.0, 0.4]],
+    licht: [[MX - 1.6, 4.4, 4.2], [MX, 1.0, 0.4]],
     voreinstellungen: {
-      'Von vorne': [[6.8, 1.35, 3.3], [6.8, 1.05, 0.25]],
-      'Schräg': [[5.4, 1.7, 2.6], [6.8, 1.0, 0.25]],
-      'Nah: Mikrowellen': [[6.95, 1.25, 1.55], [6.8, 1.15, 0.25]],
+      'Von vorne': [[MX, 1.35, 3.1], [MX, 1.05, 0.25]],
+      'Schräg': [[MX - 1.4, 1.7, 2.6], [MX, 1.0, 0.25]],
+      'Mit Wasserspender': [[MX + 1.3, 1.6, 3.0], [MX + 0.7, 1.0, 0.3]],
+      'Nah: Mikrowellen': [[MX + 0.15, 1.25, 1.55], [MX, 1.15, 0.25]],
     },
   },
 };
@@ -405,6 +486,7 @@ function tabWechseln(name) {
 }
 
 // --- Bedienung ------------------------------------------------------------
+const PLAN_STRICH = 150;
 const strich = $('#strichbreite');
 function blendeAnzeigen() {
   const w = Number(strich.value) / 1000;
@@ -413,11 +495,11 @@ function blendeAnzeigen() {
   $('#strichbreite-wert').textContent = `${mm(w)} mm`;
   $('#teil-oben').textContent = `${mm(p.teilOben[0])} × ${mm(p.teilOben[1])} mm`;
   $('#teil-unten').textContent = `${mm(p.teilUnten[0])} × ${mm(p.teilUnten[1])} mm`;
-  $('#plan-hinweis').hidden = Number(strich.value) === 100;
+  $('#plan-hinweis').hidden = Number(strich.value) === PLAN_STRICH;
   rendern();
 }
 strich.addEventListener('input', blendeAnzeigen);
-$('#strich-plan').onclick = () => { strich.value = 100; blendeAnzeigen(); };
+$('#strich-plan').onclick = () => { strich.value = PLAN_STRICH; blendeAnzeigen(); };
 $('#blendenfarbe').addEventListener('input', e => { MATERIAL.blende.color.set(e.target.value); rendern(); });
 $('#blende-zeigen').addEventListener('change', e => { blende.visible = e.target.checked; rendern(); });
 $('#waren').addEventListener('change', e => { for (const m of waren) m.visible = e.target.checked; rendern(); });

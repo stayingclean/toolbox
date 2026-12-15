@@ -4,7 +4,7 @@
    "name": "Regal 1 · Seite links",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.0,
@@ -23,7 +23,7 @@
    "name": "Regal 1 · Seite rechts",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.7510000000000001,
@@ -42,7 +42,7 @@
    "name": "Regal 1 · Boden",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.019,
@@ -61,7 +61,7 @@
    "name": "Regal 1 · Deckel",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.019,
@@ -77,10 +77,29 @@
    ]
   },
   {
+   "name": "Regal 1 · Aufhängeleiste",
+   "bereich": "Thekenbereich",
+   "gruppe": "NEU",
+   "farbe": "buche",
+   "form": "quader",
+   "x": [
+    0.019,
+    1.7510000000000001
+   ],
+   "t": [
+    0,
+    0.019
+   ],
+   "z": [
+    1.9959999999999996,
+    2.0759999999999996
+   ]
+  },
+  {
    "name": "Regal 1 · Rückwand",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.019,
@@ -92,14 +111,14 @@
    ],
    "z": [
     1.4089999999999998,
-    2.0759999999999996
+    1.9959999999999996
    ]
   },
   {
    "name": "Regal 1 · Mittelwand",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.876,
@@ -118,7 +137,7 @@
    "name": "Regal 1 · Fachboden links 1",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.019,
@@ -137,7 +156,7 @@
    "name": "Regal 1 · Fachboden rechts 1",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.895,
@@ -156,7 +175,7 @@
    "name": "Regal 1 · Fachboden links 2",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.019,
@@ -167,15 +186,15 @@
     0.4
    ],
    "z": [
-    1.8473999999999997,
-    1.8663999999999996
+    1.8473,
+    1.8662999999999998
    ]
   },
   {
    "name": "Regal 1 · Fachboden rechts 2",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.895,
@@ -186,15 +205,15 @@
     0.4
    ],
    "z": [
-    1.8473999999999997,
-    1.8663999999999996
+    1.8473,
+    1.8662999999999998
    ]
   },
   {
    "name": "Regal 1 · Auszug Boden",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "auszug",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.032,
@@ -206,36 +225,36 @@
    ],
    "z": [
     1.4149999999999998,
-    1.4269999999999998
+    1.4339999999999997
    ]
   },
   {
-   "name": "Regal 1 · Auszug Seite links",
+   "name": "Regal 1 · Auszug Zarge links",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "auszug",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     0.032,
-    0.047
+    0.051000000000000004
    ],
    "t": [
     0.04500000000000004,
     0.395
    ],
    "z": [
-    1.4269999999999998,
-    1.4869999999999999
+    1.4339999999999997,
+    1.4939999999999998
    ]
   },
   {
-   "name": "Regal 1 · Auszug Seite rechts",
+   "name": "Regal 1 · Auszug Zarge rechts",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "auszug",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    0.848,
+    0.844,
     0.863
    ],
    "t": [
@@ -243,53 +262,53 @@
     0.395
    ],
    "z": [
-    1.4269999999999998,
-    1.4869999999999999
+    1.4339999999999997,
+    1.4939999999999998
    ]
   },
   {
-   "name": "Regal 1 · Auszug Vorderstück",
+   "name": "Regal 1 · Auszug Zarge vorne",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "auszug",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    0.047,
-    0.848
+    0.051000000000000004,
+    0.844
    ],
    "t": [
-    0.38,
+    0.376,
     0.395
    ],
    "z": [
-    1.4269999999999998,
-    1.4869999999999999
+    1.4339999999999997,
+    1.4939999999999998
    ]
   },
   {
-   "name": "Regal 1 · Auszug Rückstück",
+   "name": "Regal 1 · Auszug Zarge hinten",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "auszug",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    0.047,
-    0.848
+    0.051000000000000004,
+    0.844
    ],
    "t": [
     0.04500000000000004,
-    0.06000000000000004
+    0.06400000000000004
    ],
    "z": [
-    1.4269999999999998,
-    1.4869999999999999
+    1.4339999999999997,
+    1.4939999999999998
    ]
   },
   {
    "name": "Regal 2 · Boden (durchgehend)",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -308,7 +327,7 @@
    "name": "Regal 2 · Wandstiel",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -327,15 +346,15 @@
    "name": "Regal 2 · Mittelstiel",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
     2.04
    ],
    "t": [
-    0.8405,
-    0.8595
+    0.84,
+    0.859
    ],
    "z": [
     0.929,
@@ -346,7 +365,7 @@
    "name": "Regal 2 · Raumstiel",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -365,7 +384,7 @@
    "name": "Regal 2 · Deckel links",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -373,7 +392,7 @@
    ],
    "t": [
     0,
-    0.8595
+    0.859
    ],
    "z": [
     2.0709999999999997,
@@ -384,14 +403,14 @@
    "name": "Regal 2 · Deckel rechts",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
     2.04
    ],
    "t": [
-    0.8595,
+    0.859,
     1.7
    ],
    "z": [
@@ -403,7 +422,7 @@
    "name": "Regal 2 · Fachboden links 1",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -411,7 +430,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": [
     1.131,
@@ -422,14 +441,14 @@
    "name": "Regal 2 · Fachboden rechts 1",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
     2.04
    ],
    "t": [
-    0.8595,
+    0.859,
     1.681
    ],
    "z": [
@@ -441,7 +460,7 @@
    "name": "Regal 2 · Fachboden links 2",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -449,7 +468,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": [
     1.371,
@@ -460,14 +479,14 @@
    "name": "Regal 2 · Fachboden rechts 2",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
     2.04
    ],
    "t": [
-    0.8595,
+    0.859,
     1.681
    ],
    "z": [
@@ -479,7 +498,7 @@
    "name": "Regal 2 · Fachboden links 3",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -487,7 +506,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": [
     1.611,
@@ -498,7 +517,7 @@
    "name": "Regal 2 · Fachboden links 4",
    "bereich": "Thekenbereich",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
     1.775,
@@ -506,7 +525,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": [
     1.851,
@@ -517,11 +536,11 @@
    "name": "Regal 3 · Seite links",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.45,
-    6.469
+    10.875,
+    10.894
    ],
    "t": [
     0.01,
@@ -536,11 +555,11 @@
    "name": "Regal 3 · Seite rechts",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    7.131,
-    7.15
+    11.556,
+    11.575
    ],
    "t": [
     0.01,
@@ -555,11 +574,11 @@
    "name": "Regal 3 · Sockelblende",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.441,
@@ -574,11 +593,11 @@
    "name": "Regal 3 · Boden",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.01,
@@ -593,11 +612,11 @@
    "name": "Regal 3 · Fachboden unter Mikrowelle 1",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.01,
@@ -612,11 +631,11 @@
    "name": "Regal 3 · Fachboden unter Mikrowelle 2",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.01,
@@ -631,11 +650,11 @@
    "name": "Regal 3 · Fachboden über Mikrowelle 2",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.01,
@@ -650,11 +669,11 @@
    "name": "Regal 3 · Deckel",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.01,
@@ -669,11 +688,11 @@
    "name": "Regal 3 · Fachboden Stauraum",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche_hell",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.028999999999999998,
@@ -688,11 +707,11 @@
    "name": "Regal 3 · Rückwand unten",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.01,
@@ -707,11 +726,11 @@
    "name": "Regal 3 · Rückwand oben",
    "bereich": "Mikrowellenplatz",
    "gruppe": "NEU",
-   "farbe": "eiche",
+   "farbe": "buche",
    "form": "quader",
    "x": [
-    6.469,
-    7.131
+    10.894,
+    11.556
    ],
    "t": [
     0.01,
@@ -729,8 +748,8 @@
    "farbe": "silber",
    "form": "quader",
    "x": [
-    6.5600000000000005,
-    7.04
+    10.985,
+    11.465
    ],
    "t": [
     0.06,
@@ -738,8 +757,80 @@
    ],
    "z": [
     0.85,
-    1.14
+    1.13
    ]
+  },
+  {
+   "name": "Mikrowelle 1 · Sichtfenster",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "glas_dunkel",
+   "form": "quader",
+   "x": [
+    11.014999999999999,
+    11.315
+   ],
+   "t": [
+    0.43000000000000005,
+    0.43400000000000005
+   ],
+   "z": [
+    0.9,
+    1.0799999999999998
+   ]
+  },
+  {
+   "name": "Mikrowelle 1 · Bedienfeld",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "chrom_dunkel",
+   "form": "quader",
+   "x": [
+    11.345,
+    11.445
+   ],
+   "t": [
+    0.43000000000000005,
+    0.43400000000000005
+   ],
+   "z": [
+    0.88,
+    1.0999999999999999
+   ]
+  },
+  {
+   "name": "Mikrowelle 1 · Drehknopf 1",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "silber",
+   "form": "zylinder",
+   "mitte": [
+    11.395,
+    1.0499999999999998
+   ],
+   "radius": 0.02,
+   "z": [
+    0.43400000000000005,
+    0.45000000000000007
+   ],
+   "achse": "wand"
+  },
+  {
+   "name": "Mikrowelle 1 · Drehknopf 2",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "silber",
+   "form": "zylinder",
+   "mitte": [
+    11.395,
+    0.9599999999999999
+   ],
+   "radius": 0.02,
+   "z": [
+    0.43400000000000005,
+    0.45000000000000007
+   ],
+   "achse": "wand"
   },
   {
    "name": "Mikrowelle 2 (schwarz)",
@@ -748,8 +839,8 @@
    "farbe": "schwarz",
    "form": "quader",
    "x": [
-    6.5600000000000005,
-    7.04
+    10.985,
+    11.465
    ],
    "t": [
     0.06,
@@ -761,71 +852,18 @@
    ]
   },
   {
-   "name": "Mikrowelle 1 · Sichtfenster",
-   "bereich": "Mikrowellenplatz",
-   "gruppe": "BESTAND",
-   "farbe": "glas_dunkel",
-   "form": "quader",
-   "x": [
-    6.590000000000001,
-    6.89
-   ],
-   "t": [
-    0.43000000000000005,
-    0.434
-   ],
-   "z": [
-    0.9,
-    1.0899999999999999
-   ]
-  },
-  {
-   "name": "Mikrowelle 1 · Drehknopf 1",
-   "bereich": "Mikrowellenplatz",
-   "gruppe": "BESTAND",
-   "farbe": "chrom_dunkel",
-   "form": "zylinder",
-   "mitte": [
-    6.97,
-    1.0599999999999998
-   ],
-   "radius": 0.022,
-   "z": [
-    0.43000000000000005,
-    0.448
-   ],
-   "achse": "wand"
-  },
-  {
-   "name": "Mikrowelle 1 · Drehknopf 2",
-   "bereich": "Mikrowellenplatz",
-   "gruppe": "BESTAND",
-   "farbe": "chrom_dunkel",
-   "form": "zylinder",
-   "mitte": [
-    6.97,
-    0.9699999999999999
-   ],
-   "radius": 0.022,
-   "z": [
-    0.43000000000000005,
-    0.448
-   ],
-   "achse": "wand"
-  },
-  {
    "name": "Mikrowelle 2 · Sichtfenster",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
    "farbe": "glas_dunkel",
    "form": "quader",
    "x": [
-    6.590000000000001,
-    6.89
+    11.014999999999999,
+    11.315
    ],
    "t": [
     0.43000000000000005,
-    0.434
+    0.43400000000000005
    ],
    "z": [
     1.319,
@@ -833,19 +871,38 @@
    ]
   },
   {
+   "name": "Mikrowelle 2 · Bedienfeld",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "schwarz",
+   "form": "quader",
+   "x": [
+    11.345,
+    11.445
+   ],
+   "t": [
+    0.43000000000000005,
+    0.43400000000000005
+   ],
+   "z": [
+    1.299,
+    1.519
+   ]
+  },
+  {
    "name": "Mikrowelle 2 · Drehknopf 1",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "chrom_dunkel",
+   "farbe": "schwarz",
    "form": "zylinder",
    "mitte": [
-    6.97,
+    11.395,
     1.4689999999999999
    ],
-   "radius": 0.022,
+   "radius": 0.02,
    "z": [
-    0.43000000000000005,
-    0.448
+    0.43400000000000005,
+    0.45000000000000007
    ],
    "achse": "wand"
   },
@@ -853,27 +910,44 @@
    "name": "Mikrowelle 2 · Drehknopf 2",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "chrom_dunkel",
+   "farbe": "schwarz",
    "form": "zylinder",
    "mitte": [
-    6.97,
+    11.395,
     1.379
    ],
-   "radius": 0.022,
+   "radius": 0.02,
    "z": [
-    0.43000000000000005,
-    0.448
+    0.43400000000000005,
+    0.45000000000000007
    ],
    "achse": "wand"
+  },
+  {
+   "name": "Schüssel auf Mikrowelle 1",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "weiss",
+   "form": "zylinder",
+   "mitte": [
+    11.205,
+    0.25
+   ],
+   "radius": 0.11,
+   "z": [
+    1.13,
+    1.185
+   ],
+   "achse": "z"
   },
   {
    "name": "Becherstapel 1",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "gruen",
+   "farbe": "glas",
    "form": "zylinder",
    "mitte": [
-    6.62,
+    11.045,
     0.34
    ],
    "radius": 0.042,
@@ -887,10 +961,10 @@
    "name": "Becherstapel 2",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "gruen",
+   "farbe": "glas",
    "form": "zylinder",
    "mitte": [
-    6.71,
+    11.165,
     0.34
    ],
    "radius": 0.042,
@@ -904,10 +978,10 @@
    "name": "Becherstapel 3",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "gruen",
+   "farbe": "glas",
    "form": "zylinder",
    "mitte": [
-    6.8,
+    11.285,
     0.34
    ],
    "radius": 0.042,
@@ -918,18 +992,56 @@
    "achse": "z"
   },
   {
-   "name": "Theke · Boden",
+   "name": "Theke · Boden Porphyr",
    "bereich": "Thekenbereich",
    "gruppe": "RAUM",
    "farbe": "boden_theke",
    "form": "quader",
    "x": [
-    -2.0,
-    4.2
+    -0.9,
+    7.6
+   ],
+   "t": [
+    -0.55,
+    5.0
+   ],
+   "z": [
+    -0.02,
+    0
+   ]
+  },
+  {
+   "name": "Theke · Boden Porphyr vor der Küche",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "boden_theke",
+   "form": "quader",
+   "x": [
+    -3.0,
+    -0.9
+   ],
+   "t": [
+    1.75,
+    5.0
+   ],
+   "z": [
+    -0.02,
+    0
+   ]
+  },
+  {
+   "name": "Küche · Boden",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "boden_kueche",
+   "form": "quader",
+   "x": [
+    -3.0,
+    -0.9
    ],
    "t": [
     0,
-    3.6
+    1.75
    ],
    "z": [
     -0.02,
@@ -943,16 +1055,16 @@
    "farbe": "putz",
    "form": "quader",
    "x": [
-    -2.0,
-    2.1
+    -3.0,
+    2.06
    ],
    "t": [
     -0.2,
-    0
+    -0.008
    ],
    "z": [
     0,
-    3.0
+    3.3
    ]
   },
   {
@@ -962,49 +1074,296 @@
    "farbe": "fliese",
    "form": "quader",
    "x": [
-    -2.0,
-    2.1
+    -3.0,
+    2.06
    ],
    "t": [
-    0,
-    0.008
+    -0.008,
+    0
    ],
    "z": [
     0,
-    2.1
+    2.05
    ]
   },
   {
-   "name": "Eingang · Holzpfosten links",
+   "name": "Theke · Wandputz über den Fliesen",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "putz",
+   "form": "quader",
+   "x": [
+    -3.0,
+    2.06
+   ],
+   "t": [
+    -0.008,
+    0
+   ],
+   "z": [
+    2.05,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzverkleidung über Öffnung 1",
    "bereich": "Thekenbereich",
    "gruppe": "RAUM",
    "farbe": "holz",
    "form": "quader",
    "x": [
-    2.1,
-    2.24
+    2.2,
+    2.55
    ],
    "t": [
     -0.2,
-    0.05
+    0
    ],
    "z": [
-    0,
-    3.0
+    2.3,
+    3.3
    ]
   },
   {
-   "name": "Eingang · Glastür",
+   "name": "Eingang · Holzverkleidung über Öffnung 2",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    2.7,
+    3.05
+   ],
+   "t": [
+    -0.2,
+    0
+   ],
+   "z": [
+    2.3,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzverkleidung über Öffnung 3",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    3.2,
+    4.4
+   ],
+   "t": [
+    -0.2,
+    0
+   ],
+   "z": [
+    2.3,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzverkleidung über Öffnung 4",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    4.55,
+    4.75
+   ],
+   "t": [
+    -0.2,
+    0
+   ],
+   "z": [
+    2.3,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzpfeiler 1",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    2.06,
+    2.2
+   ],
+   "t": [
+    -0.2,
+    0.12
+   ],
+   "z": [
+    0,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzpfeiler 2",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    2.55,
+    2.7
+   ],
+   "t": [
+    -0.2,
+    0.12
+   ],
+   "z": [
+    0,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzpfeiler 3",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    3.05,
+    3.2
+   ],
+   "t": [
+    -0.2,
+    0.12
+   ],
+   "z": [
+    0,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzpfeiler 4",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    4.4,
+    4.55
+   ],
+   "t": [
+    -0.2,
+    0.12
+   ],
+   "z": [
+    0,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Holzpfeiler 5",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    4.75,
+    4.9
+   ],
+   "t": [
+    -0.2,
+    0.12
+   ],
+   "z": [
+    0,
+    3.3
+   ]
+  },
+  {
+   "name": "Eingang · Seitenlicht 1",
    "bereich": "Thekenbereich",
    "gruppe": "RAUM",
    "farbe": "glas",
    "form": "quader",
    "x": [
-    2.24,
-    3.36
+    2.2,
+    2.55
+   ],
+   "t": [
+    -0.07,
+    -0.05
+   ],
+   "z": [
+    0,
+    2.3
+   ]
+  },
+  {
+   "name": "Eingang · Seitenlicht 2",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "glas",
+   "form": "quader",
+   "x": [
+    2.7,
+    3.05
+   ],
+   "t": [
+    -0.07,
+    -0.05
+   ],
+   "z": [
+    0,
+    2.3
+   ]
+  },
+  {
+   "name": "Eingang · Seitenlicht 3",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "glas",
+   "form": "quader",
+   "x": [
+    4.55,
+    4.75
+   ],
+   "t": [
+    -0.07,
+    -0.05
+   ],
+   "z": [
+    0,
+    2.3
+   ]
+  },
+  {
+   "name": "Eingang · Schiebetür links",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "glas",
+   "form": "quader",
+   "x": [
+    3.2,
+    3.81
    ],
    "t": [
     -0.12,
+    -0.1
+   ],
+   "z": [
+    0,
+    2.3
+   ]
+  },
+  {
+   "name": "Eingang · Schiebetür rechts",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "glas",
+   "form": "quader",
+   "x": [
+    3.79,
+    4.4
+   ],
+   "t": [
+    -0.1,
     -0.08
    ],
    "z": [
@@ -1013,41 +1372,174 @@
    ]
   },
   {
-   "name": "Eingang · Holzverkleidung über der Tür",
+   "name": "Eingang · Windfang Aussentür",
    "bereich": "Thekenbereich",
    "gruppe": "RAUM",
-   "farbe": "holz",
+   "farbe": "glas",
    "form": "quader",
    "x": [
-    2.24,
-    3.36
+    3.2,
+    4.4
    ],
    "t": [
-    -0.2,
-    0.05
-   ],
-   "z": [
-    2.3,
-    3.0
-   ]
-  },
-  {
-   "name": "Eingang · Holzpfosten rechts",
-   "bereich": "Thekenbereich",
-   "gruppe": "RAUM",
-   "farbe": "holz",
-   "form": "quader",
-   "x": [
-    3.36,
-    3.5
-   ],
-   "t": [
-    -0.2,
-    0.05
+    -1.27,
+    -1.25
    ],
    "z": [
     0,
-    3.0
+    2.3
+   ]
+  },
+  {
+   "name": "Eingang · Windfang Wand links",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "putz",
+   "form": "quader",
+   "x": [
+    3.05,
+    3.2
+   ],
+   "t": [
+    -1.3,
+    -0.2
+   ],
+   "z": [
+    0,
+    2.3
+   ]
+  },
+  {
+   "name": "Eingang · Windfang Wand rechts",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "putz",
+   "form": "quader",
+   "x": [
+    4.4,
+    4.55
+   ],
+   "t": [
+    -1.3,
+    -0.2
+   ],
+   "z": [
+    0,
+    2.3
+   ]
+  },
+  {
+   "name": "Eingang · Windfang Decke",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "decke",
+   "form": "quader",
+   "x": [
+    3.2,
+    4.4
+   ],
+   "t": [
+    -1.3,
+    -0.2
+   ],
+   "z": [
+    2.3,
+    2.4
+   ]
+  },
+  {
+   "name": "Eingang · Windfang Boden",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "boden_theke",
+   "form": "quader",
+   "x": [
+    3.2,
+    4.4
+   ],
+   "t": [
+    -1.3,
+    -0.55
+   ],
+   "z": [
+    -0.02,
+    0
+   ]
+  },
+  {
+   "name": "Eingang · Windfang Matte",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "matte",
+   "form": "quader",
+   "x": [
+    3.2,
+    4.4
+   ],
+   "t": [
+    -1.25,
+    -0.12
+   ],
+   "z": [
+    0,
+    0.012
+   ]
+  },
+  {
+   "name": "Eingang · Schild Ausgang",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "signal",
+   "form": "quader",
+   "x": [
+    3.62,
+    3.98
+   ],
+   "t": [
+    0,
+    0.02
+   ],
+   "z": [
+    2.42,
+    2.56
+   ]
+  },
+  {
+   "name": "Eingang · Sauberlaufmatte",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "matte",
+   "form": "quader",
+   "x": [
+    3.05,
+    4.75
+   ],
+   "t": [
+    0.15,
+    1.55
+   ],
+   "z": [
+    0,
+    0.012
+   ]
+  },
+  {
+   "name": "Eingang · Säule rechts",
+   "bereich": "Thekenbereich",
+   "gruppe": "RAUM",
+   "farbe": "putz",
+   "form": "quader",
+   "x": [
+    4.9,
+    5.3
+   ],
+   "t": [
+    -0.55,
+    0.15
+   ],
+   "z": [
+    0,
+    3.3
    ]
   },
   {
@@ -1057,16 +1549,35 @@
    "farbe": "putz",
    "form": "quader",
    "x": [
-    3.5,
-    4.2
+    5.3,
+    7.6
    ],
    "t": [
-    -0.2,
-    0
+    -0.55,
+    -0.35
    ],
    "z": [
     0,
-    3.0
+    3.3
+   ]
+  },
+  {
+   "name": "Holzablage an der Wand",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "holz",
+   "form": "quader",
+   "x": [
+    5.55,
+    7.3
+   ],
+   "t": [
+    -0.35,
+    -0.08
+   ],
+   "z": [
+    1.68,
+    1.72
    ]
   },
   {
@@ -1076,36 +1587,291 @@
    "farbe": "decke",
    "form": "quader",
    "x": [
-    -2.0,
-    4.2
+    -0.35,
+    7.6
    ],
    "t": [
-    -0.2,
-    3.6
+    -0.55,
+    5.0
    ],
    "z": [
-    3.0,
-    3.05
+    3.3,
+    3.3499999999999996
    ]
   },
   {
-   "name": "Theke · Abhängung links",
+   "name": "Küche · Abhängung",
    "bereich": "Thekenbereich",
    "gruppe": "DECKE",
-   "farbe": "decke",
+   "farbe": "decke_raster",
    "form": "quader",
    "x": [
-    -2.0,
-    -0.1
+    -3.0,
+    -0.35
    ],
    "t": [
     0,
-    2.2
+    5.0
    ],
    "z": [
     2.8,
-    3.0
+    3.3499999999999996
    ]
+  },
+  {
+   "name": "Theke · Oberlicht 1",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "oberlicht",
+   "form": "zylinder",
+   "mitte": [
+    1.0,
+    2.7
+   ],
+   "radius": 0.58,
+   "z": [
+    3.296,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Oberlicht 2",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "oberlicht",
+   "form": "zylinder",
+   "mitte": [
+    3.7,
+    2.5
+   ],
+   "radius": 0.58,
+   "z": [
+    3.296,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Oberlicht 3",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "oberlicht",
+   "form": "zylinder",
+   "mitte": [
+    6.3,
+    2.0
+   ],
+   "radius": 0.58,
+   "z": [
+    3.296,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Oberlicht 4",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "oberlicht",
+   "form": "zylinder",
+   "mitte": [
+    2.4,
+    4.4
+   ],
+   "radius": 0.58,
+   "z": [
+    3.296,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Oberlicht 5",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "oberlicht",
+   "form": "zylinder",
+   "mitte": [
+    5.1,
+    4.2
+   ],
+   "radius": 0.58,
+   "z": [
+    3.296,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Einbauleuchte 1",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    0.3,
+    0.85
+   ],
+   "radius": 0.085,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Einbauleuchte 2",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    1.45,
+    0.85
+   ],
+   "radius": 0.085,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Einbauleuchte 3",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    0.55,
+    1.75
+   ],
+   "radius": 0.085,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Einbauleuchte 4",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    2.6,
+    1.05
+   ],
+   "radius": 0.085,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Einbauleuchte 5",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    5.85,
+    0.9
+   ],
+   "radius": 0.085,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Theke · Einbauleuchte 6",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    6.9,
+    3.3
+   ],
+   "radius": 0.085,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Küche · Deckenleuchte 1",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    -1.0,
+    0.9
+   ],
+   "radius": 0.14,
+   "z": [
+    2.788,
+    2.8
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Küche · Deckenleuchte 2",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    -2.2,
+    0.9
+   ],
+   "radius": 0.14,
+   "z": [
+    2.788,
+    2.8
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Küche · Deckenleuchte 3",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    -1.6,
+    2.4
+   ],
+   "radius": 0.14,
+   "z": [
+    2.788,
+    2.8
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Küche · Deckenleuchte 4",
+   "bereich": "Thekenbereich",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    -0.8,
+    3.6
+   ],
+   "radius": 0.14,
+   "z": [
+    2.788,
+    2.8
+   ],
+   "achse": "z"
   },
   {
    "name": "Theke (Chromstahl) · Korpus",
@@ -1160,8 +1926,8 @@
     0.3
    ],
    "z": [
-    0.88,
-    0.91
+    0.86,
+    0.89
    ]
   },
   {
@@ -1179,8 +1945,8 @@
     0.25
    ],
    "z": [
-    0.7,
-    0.88
+    0.68,
+    0.86
    ]
   },
   {
@@ -1198,46 +1964,188 @@
     0.25
    ],
    "z": [
-    0.7,
-    0.88
+    0.68,
+    0.86
    ]
   },
   {
-   "name": "Küchenkorpus mit Schubladen",
+   "name": "Tritthocker",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "weiss",
+   "form": "zylinder",
+   "mitte": [
+    1.1,
+    0.48
+   ],
+   "radius": 0.19,
+   "z": [
+    0,
+    0.4
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Tritthocker · Deckel",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "weiss",
+   "form": "zylinder",
+   "mitte": [
+    1.1,
+    0.48
+   ],
+   "radius": 0.15,
+   "z": [
+    0.4,
+    0.43
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Ausgabetheke · Korpus",
    "bereich": "Thekenbereich",
    "gruppe": "BESTAND",
    "farbe": "chrom",
    "form": "quader",
    "x": [
-    -0.8,
-    -0.15
+    -3.0,
+    0.95
    ],
    "t": [
-    0,
-    1.4
+    1.75,
+    2.4
    ],
    "z": [
     0,
-    0.88
+    0.87
    ]
   },
   {
-   "name": "Küchenkorpus · Abdeckung",
+   "name": "Ausgabetheke · Abdeckung",
    "bereich": "Thekenbereich",
    "gruppe": "BESTAND",
    "farbe": "chrom",
    "form": "quader",
    "x": [
-    -0.82,
-    -0.13
+    -3.0,
+    0.97
+   ],
+   "t": [
+    1.73,
+    2.45
+   ],
+   "z": [
+    0.87,
+    0.9
+   ]
+  },
+  {
+   "name": "Ausgabetheke · Tablettrutsche Rohr 1",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "zylinder",
+   "mitte": [
+    2.55,
+    0.875
+   ],
+   "radius": 0.016,
+   "z": [
+    -3.0,
+    0.95
+   ],
+   "achse": "x"
+  },
+  {
+   "name": "Ausgabetheke · Tablettrutsche Rohr 2",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "zylinder",
+   "mitte": [
+    2.63,
+    0.825
+   ],
+   "radius": 0.016,
+   "z": [
+    -3.0,
+    0.95
+   ],
+   "achse": "x"
+  },
+  {
+   "name": "Ausgabetheke · Tablettrutsche Rohr 3",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "zylinder",
+   "mitte": [
+    2.71,
+    0.775
+   ],
+   "radius": 0.016,
+   "z": [
+    -3.0,
+    0.95
+   ],
+   "achse": "x"
+  },
+  {
+   "name": "Kasse",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "schwarz",
+   "form": "quader",
+   "x": [
+    0.2,
+    0.55
+   ],
+   "t": [
+    1.85,
+    2.2
+   ],
+   "z": [
+    0.9,
+    1.2
+   ]
+  },
+  {
+   "name": "Küchenzeile",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "quader",
+   "x": [
+    -3.0,
+    -0.9
    ],
    "t": [
     0,
-    1.42
+    0.65
    ],
    "z": [
-    0.88,
-    0.91
+    0,
+    0.87
+   ]
+  },
+  {
+   "name": "Küchenzeile · Abdeckung",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "quader",
+   "x": [
+    -3.0,
+    -0.9
+   ],
+   "t": [
+    0,
+    0.67
+   ],
+   "z": [
+    0.87,
+    0.9
    ]
   },
   {
@@ -1247,73 +2155,35 @@
    "farbe": "chrom",
    "form": "quader",
    "x": [
-    -1.4,
-    -0.15
+    -2.6,
+    -1.25
    ],
    "t": [
     0,
     0.35
    ],
    "z": [
-    1.4,
-    2.1
-   ]
-  },
-  {
-   "name": "Tiefkühltruhe",
-   "bereich": "Thekenbereich",
-   "gruppe": "BESTAND",
-   "farbe": "weiss",
-   "form": "quader",
-   "x": [
     1.45,
-    2.55
+    2.05
+   ]
+  },
+  {
+   "name": "Lautsprecher",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "grau",
+   "form": "quader",
+   "x": [
+    -0.83,
+    -0.62
    ],
    "t": [
-    1.85,
-    2.5
-   ],
-   "z": [
     0,
-    0.85
-   ]
-  },
-  {
-   "name": "Stuhl · Sitz",
-   "bereich": "Thekenbereich",
-   "gruppe": "BESTAND",
-   "farbe": "schwarz",
-   "form": "quader",
-   "x": [
-    0.35,
-    0.8
-   ],
-   "t": [
-    0.45,
-    0.9
+    0.15
    ],
    "z": [
-    0.44,
-    0.48
-   ]
-  },
-  {
-   "name": "Stuhl · Lehne",
-   "bereich": "Thekenbereich",
-   "gruppe": "BESTAND",
-   "farbe": "schwarz",
-   "form": "quader",
-   "x": [
-    0.35,
-    0.8
-   ],
-   "t": [
-    0.86,
-    0.9
-   ],
-   "z": [
-    0.48,
-    0.9
+    2.49,
+    2.78
    ]
   },
   {
@@ -1323,15 +2193,91 @@
    "farbe": "weiss",
    "form": "zylinder",
    "mitte": [
-    1.6,
-    2.72
+    1.585,
+    2.75
    ],
-   "radius": 0.17,
+   "radius": 0.145,
    "z": [
-    0.008,
-    0.06
+    0,
+    0.05
    ],
    "achse": "wand"
+  },
+  {
+   "name": "Glace-Truhe · Sockel",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "lila",
+   "form": "quader",
+   "x": [
+    2.08,
+    3.0
+   ],
+   "t": [
+    1.0,
+    1.68
+   ],
+   "z": [
+    0,
+    0.32
+   ]
+  },
+  {
+   "name": "Glace-Truhe · Korpus",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "limette",
+   "form": "quader",
+   "x": [
+    2.08,
+    3.0
+   ],
+   "t": [
+    1.0,
+    1.68
+   ],
+   "z": [
+    0.32,
+    0.78
+   ]
+  },
+  {
+   "name": "Glace-Truhe · Rand",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "schwarz",
+   "form": "quader",
+   "x": [
+    2.08,
+    3.0
+   ],
+   "t": [
+    1.0,
+    1.68
+   ],
+   "z": [
+    0.78,
+    0.82
+   ]
+  },
+  {
+   "name": "Glace-Truhe · Glasdeckel",
+   "bereich": "Thekenbereich",
+   "gruppe": "BESTAND",
+   "farbe": "glas",
+   "form": "quader",
+   "x": [
+    2.1,
+    2.98
+   ],
+   "t": [
+    1.02,
+    1.66
+   ],
+   "z": [
+    0.82,
+    0.9
+   ]
   },
   {
    "name": "Mikrowellenplatz · Boden",
@@ -1340,12 +2286,12 @@
    "farbe": "boden_mikro",
    "form": "quader",
    "x": [
-    5.8,
-    8.9
+    8.3,
+    13.28
    ],
    "t": [
-    0,
-    2.6
+    -0.2,
+    3.2
    ],
    "z": [
     -0.02,
@@ -1353,37 +2299,170 @@
    ]
   },
   {
-   "name": "Mikrowellenplatz · Betonwand",
+   "name": "Mikrowellenplatz · Boden rechts",
    "bereich": "Mikrowellenplatz",
    "gruppe": "RAUM",
-   "farbe": "beton",
+   "farbe": "boden_mikro",
    "form": "quader",
    "x": [
-    5.8,
-    8.9
+    13.28,
+    14.2
    ],
    "t": [
-    -0.2,
-    0
+    1.15,
+    3.2
    ],
    "z": [
-    0,
-    2.9
+    -0.02,
+    0
    ]
   },
   {
-   "name": "Mikrowellenplatz · Wandscheibe links",
+   "name": "Gang · Boden Porphyr",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "RAUM",
+   "farbe": "boden_theke",
+   "form": "quader",
+   "x": [
+    13.28,
+    14.2
+   ],
+   "t": [
+    -1.5,
+    1.15
+   ],
+   "z": [
+    -0.02,
+    0
+   ]
+  },
+  {
+   "name": "Mikrowellenplatz · Betonscheibe Nische",
    "bereich": "Mikrowellenplatz",
    "gruppe": "RAUM",
    "farbe": "beton",
-   "form": "quader",
-   "x": [
-    5.8,
-    6.0
-   ],
-   "t": [
-    0,
-    1.1
+   "form": "prisma",
+   "punkte": [
+    [
+     10.5,
+     1.05
+    ],
+    [
+     10.5,
+     0.40294629493716777
+    ],
+    [
+     10.503613513737125,
+     0.34781472907360067
+    ],
+    [
+     10.513816199780647,
+     0.29652236260124204
+    ],
+    [
+     10.5306265977163,
+     0.24700052719419802
+    ],
+    [
+     10.55375707697468,
+     0.2000965551863282
+    ],
+    [
+     10.582811868642699,
+     0.1566129865429266
+    ],
+    [
+     10.617293837179403,
+     0.11729383717940443
+    ],
+    [
+     10.656612986542926,
+     0.0828118686426982
+    ],
+    [
+     10.700096555186327,
+     0.05375707697467991
+    ],
+    [
+     10.747000527194198,
+     0.030626597716298817
+    ],
+    [
+     10.796522362601243,
+     0.013816199780646396
+    ],
+    [
+     10.847814729073601,
+     0.003613513737124624
+    ],
+    [
+     10.902946294937168,
+     1.3877787807814457e-17
+    ],
+    [
+     11.95,
+     0.0
+    ],
+    [
+     11.95,
+     -0.18
+    ],
+    [
+     10.897053705062833,
+     -0.17999999999999994
+    ],
+    [
+     10.82426960255075,
+     -0.1752294778834587
+    ],
+    [
+     10.749834973198288,
+     -0.16042350954393325
+    ],
+    [
+     10.677969709088016,
+     -0.13602853957735983
+    ],
+    [
+     10.609903444813671,
+     -0.1024619726834296
+    ],
+    [
+     10.546800813028527,
+     -0.06029814212810837
+    ],
+    [
+     10.48974151725778,
+     -0.01025848274222084
+    ],
+    [
+     10.43970185787189,
+     0.04680081302852718
+    ],
+    [
+     10.397538027316571,
+     0.10990344481367173
+    ],
+    [
+     10.36397146042264,
+     0.17796970908801418
+    ],
+    [
+     10.339576490456066,
+     0.24983497319828768
+    ],
+    [
+     10.324770522116541,
+     0.3242696025507491
+    ],
+    [
+     10.32,
+     0.3970537050628324
+    ],
+    [
+     10.32,
+     1.05
+    ]
    ],
    "z": [
     0,
@@ -1397,12 +2476,153 @@
    "farbe": "beton",
    "form": "quader",
    "x": [
-    7.55,
-    7.95
+    11.95,
+    12.35
    ],
    "t": [
-    0,
+    -0.2,
     0.4
+   ],
+   "z": [
+    0,
+    3.3
+   ]
+  },
+  {
+   "name": "Mikrowellenplatz · Betonscheibe Wasserspender",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "RAUM",
+   "farbe": "beton",
+   "form": "prisma",
+   "punkte": [
+    [
+     12.35,
+     0.0
+    ],
+    [
+     12.61,
+     0.0
+    ],
+    [
+     12.61,
+     -0.005705801280714448
+    ],
+    [
+     12.752185270926399,
+     0.0036135137371245685
+    ],
+    [
+     12.803477637398757,
+     0.013816199780646354
+    ],
+    [
+     12.8529994728058,
+     0.03062659771629868
+    ],
+    [
+     12.89990344481367,
+     0.05375707697467991
+    ],
+    [
+     12.943387013457073,
+     0.08281186864269859
+    ],
+    [
+     12.982706162820596,
+     0.11729383717940432
+    ],
+    [
+     13.017188131357301,
+     0.15661298654292646
+    ],
+    [
+     13.04624292302532,
+     0.200096555186328
+    ],
+    [
+     13.0693734022837,
+     0.24700052719419802
+    ],
+    [
+     13.086183800219352,
+     0.2965223626012421
+    ],
+    [
+     13.096386486262874,
+     0.3478147290736005
+    ],
+    [
+     13.1,
+     0.4029462949371676
+    ],
+    [
+     13.1,
+     1.15
+    ],
+    [
+     13.28,
+     1.15
+    ],
+    [
+     13.28,
+     0.3970537050628322
+    ],
+    [
+     13.275229477883459,
+     0.32426960255074894
+    ],
+    [
+     13.260423509543934,
+     0.24983497319828762
+    ],
+    [
+     13.23602853957736,
+     0.1779697090880143
+    ],
+    [
+     13.202461972683428,
+     0.10990344481367162
+    ],
+    [
+     13.16029814212811,
+     0.04680081302852699
+    ],
+    [
+     13.11025848274222,
+     -0.01025848274222095
+    ],
+    [
+     13.053199186971472,
+     -0.06029814212810898
+    ],
+    [
+     12.990096555186327,
+     -0.10246197268342971
+    ],
+    [
+     12.922030290911986,
+     -0.13602853957735955
+    ],
+    [
+     12.850165026801712,
+     -0.1604235095439333
+    ],
+    [
+     12.77573039744925,
+     -0.17522947788345875
+    ],
+    [
+     12.79,
+     -0.17429419871928548
+    ],
+    [
+     12.79,
+     -0.18
+    ],
+    [
+     12.35,
+     -0.18
+    ]
    ],
    "z": [
     0,
@@ -1410,18 +2630,204 @@
    ]
   },
   {
-   "name": "Mikrowellenplatz · Decke",
+   "name": "Gang · Betonwand roh",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "RAUM",
+   "farbe": "beton_roh",
+   "form": "quader",
+   "x": [
+    14.2,
+    14.4
+   ],
+   "t": [
+    -1.5,
+    1.6
+   ],
+   "z": [
+    0,
+    3.65
+   ]
+  },
+  {
+   "name": "Essbereich · Brüstung",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "RAUM",
+   "farbe": "putz",
+   "form": "quader",
+   "x": [
+    8.6,
+    10.32
+   ],
+   "t": [
+    0.35,
+    1.05
+   ],
+   "z": [
+    0,
+    1.1
+   ]
+  },
+  {
+   "name": "Kuchenvitrine · Boden",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "quader",
+   "x": [
+    8.7,
+    10.2
+   ],
+   "t": [
+    0.45,
+    1.05
+   ],
+   "z": [
+    1.1,
+    1.14
+   ]
+  },
+  {
+   "name": "Kuchenvitrine · Glas",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "glas",
+   "form": "quader",
+   "x": [
+    8.7,
+    10.2
+   ],
+   "t": [
+    0.45,
+    1.05
+   ],
+   "z": [
+    1.14,
+    1.7
+   ]
+  },
+  {
+   "name": "Kuchenvitrine · Deckel",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "schwarz",
+   "form": "quader",
+   "x": [
+    8.7,
+    10.2
+   ],
+   "t": [
+    0.45,
+    1.05
+   ],
+   "z": [
+    1.7,
+    1.76
+   ]
+  },
+  {
+   "name": "Essbereich · Tischplatte",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "weiss",
+   "form": "quader",
+   "x": [
+    8.95,
+    9.75
+   ],
+   "t": [
+    1.35,
+    2.05
+   ],
+   "z": [
+    0.72,
+    0.75
+   ]
+  },
+  {
+   "name": "Essbereich · Tischfuss",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "zylinder",
+   "mitte": [
+    9.35,
+    1.7
+   ],
+   "radius": 0.03,
+   "z": [
+    0.02,
+    0.72
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Essbereich · Tischfuss Platte",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "chrom",
+   "form": "zylinder",
+   "mitte": [
+    9.35,
+    1.7
+   ],
+   "radius": 0.24,
+   "z": [
+    0,
+    0.02
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Essbereich · Stuhl Sitz",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "schwarz",
+   "form": "quader",
+   "x": [
+    9.55,
+    10.0
+   ],
+   "t": [
+    2.1,
+    2.55
+   ],
+   "z": [
+    0.44,
+    0.47
+   ]
+  },
+  {
+   "name": "Essbereich · Stuhl Lehne",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "schwarz",
+   "form": "quader",
+   "x": [
+    9.55,
+    10.0
+   ],
+   "t": [
+    2.51,
+    2.55
+   ],
+   "z": [
+    0.47,
+    0.88
+   ]
+  },
+  {
+   "name": "Mikrowellenplatz · Decke weiss",
    "bereich": "Mikrowellenplatz",
    "gruppe": "DECKE",
    "farbe": "decke",
    "form": "quader",
    "x": [
-    5.8,
-    8.9
+    10.2,
+    14.2
    ],
    "t": [
     -0.2,
-    2.6
+    1.6
    ],
    "z": [
     3.3,
@@ -1429,22 +2835,198 @@
    ]
   },
   {
+   "name": "Mikrowellenplatz · Deckenstirn",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "decke",
+   "form": "quader",
+   "x": [
+    10.2,
+    14.2
+   ],
+   "t": [
+    1.58,
+    1.6
+   ],
+   "z": [
+    3.3499999999999996,
+    3.65
+   ]
+  },
+  {
+   "name": "Essbereich · Holzdecke",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "holz_decke",
+   "form": "quader",
+   "x": [
+    8.3,
+    14.4
+   ],
+   "t": [
+    -1.5,
+    3.2
+   ],
+   "z": [
+    3.65,
+    3.6999999999999997
+   ]
+  },
+  {
+   "name": "Essbereich · Sprinklerrohr",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "rohr",
+   "form": "zylinder",
+   "mitte": [
+    1.95,
+    3.53
+   ],
+   "radius": 0.032,
+   "z": [
+    8.3,
+    14.2
+   ],
+   "achse": "x"
+  },
+  {
+   "name": "Mikrowellenplatz · Einbauleuchte 1",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    10.85,
+    0.45
+   ],
+   "radius": 0.07,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Mikrowellenplatz · Einbauleuchte 2",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    11.6,
+    0.45
+   ],
+   "radius": 0.07,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Mikrowellenplatz · Einbauleuchte 3",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    11.2,
+    1.2
+   ],
+   "radius": 0.07,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Mikrowellenplatz · Einbauleuchte 4",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    13.45,
+    1.25
+   ],
+   "radius": 0.07,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Mikrowellenplatz · Einbauleuchte 5",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "leuchte",
+   "form": "zylinder",
+   "mitte": [
+    10.5,
+    1.35
+   ],
+   "radius": 0.07,
+   "z": [
+    3.294,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Mikrowellenplatz · Oberlicht",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "DECKE",
+   "farbe": "oberlicht",
+   "form": "zylinder",
+   "mitte": [
+    12.8,
+    0.75
+   ],
+   "radius": 0.42,
+   "z": [
+    3.296,
+    3.3
+   ],
+   "achse": "z"
+  },
+  {
    "name": "Wasserspender",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "weiss",
+   "farbe": "silber",
    "form": "quader",
    "x": [
-    8.05,
-    8.379999999999999
+    12.42,
+    12.75
    ],
    "t": [
-    0.02,
+    0.03,
+    0.43
+   ],
+   "z": [
+    0.04,
+    1.38
+   ]
+  },
+  {
+   "name": "Wasserspender · Sockel",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "schwarz",
+   "form": "quader",
+   "x": [
+    12.43,
+    12.74
+   ],
+   "t": [
+    0.04,
     0.42
    ],
    "z": [
     0,
-    1.42
+    0.04
    ]
   },
   {
@@ -1454,35 +3036,35 @@
    "farbe": "schwarz",
    "form": "quader",
    "x": [
-    8.04,
-    8.39
+    12.42,
+    12.75
    ],
    "t": [
-    0.01,
+    0.03,
     0.43
    ],
    "z": [
-    1.42,
-    1.48
+    1.38,
+    1.42
    ]
   },
   {
    "name": "Wasserspender · Zapfnische",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "silber",
+   "farbe": "chrom",
    "form": "quader",
    "x": [
-    8.120000000000001,
-    8.31
+    12.5,
+    12.67
    ],
    "t": [
-    0.4,
-    0.425
+    0.43,
+    0.435
    ],
    "z": [
-    1.05,
-    1.32
+    1.02,
+    1.28
    ]
   },
   {
@@ -1492,27 +3074,78 @@
    "farbe": "schwarz",
    "form": "quader",
    "x": [
-    8.120000000000001,
-    8.31
+    12.5,
+    12.67
    ],
    "t": [
-    0.4,
-    0.425
+    0.43,
+    0.435
    ],
    "z": [
     0.08,
-    0.95
+    0.92
    ]
+  },
+  {
+   "name": "Wasserspender · Becher 1",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "glas",
+   "form": "zylinder",
+   "mitte": [
+    12.5,
+    0.25
+   ],
+   "radius": 0.04,
+   "z": [
+    1.42,
+    1.6
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Wasserspender · Becher 2",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "glas",
+   "form": "zylinder",
+   "mitte": [
+    12.59,
+    0.25
+   ],
+   "radius": 0.04,
+   "z": [
+    1.42,
+    1.6
+   ],
+   "achse": "z"
+  },
+  {
+   "name": "Wasserspender · Becher 3",
+   "bereich": "Mikrowellenplatz",
+   "gruppe": "BESTAND",
+   "farbe": "glas",
+   "form": "zylinder",
+   "mitte": [
+    12.68,
+    0.25
+   ],
+   "radius": 0.04,
+   "z": [
+    1.42,
+    1.6
+   ],
+   "achse": "z"
   },
   {
    "name": "Abfalleimer",
    "bereich": "Mikrowellenplatz",
    "gruppe": "BESTAND",
-   "farbe": "weiss",
+   "farbe": "grau",
    "form": "zylinder",
    "mitte": [
-    7.32,
-    0.35
+    11.75,
+    0.32
    ],
    "radius": 0.15,
    "z": [
@@ -1549,7 +3182,7 @@
     0.4
    ],
    "z": 1.6376999999999997,
-   "hoehe": 0.2097
+   "hoehe": 0.20960000000000023
   },
   {
    "art": "hygiene",
@@ -1563,7 +3196,7 @@
     0.4
    ],
    "z": 1.6376999999999997,
-   "hoehe": 0.2097
+   "hoehe": 0.20960000000000023
   },
   {
    "art": "suess",
@@ -1576,8 +3209,8 @@
     0.019,
     0.4
    ],
-   "z": 1.8663999999999998,
-   "hoehe": 0.2097
+   "z": 1.8662999999999998,
+   "hoehe": 0.20969999999999978
   },
   {
    "art": "hygiene",
@@ -1590,21 +3223,21 @@
     0.019,
     0.4
    ],
-   "z": 1.8663999999999998,
-   "hoehe": 0.2097
+   "z": 1.8662999999999998,
+   "hoehe": 0.20969999999999978
   },
   {
    "art": "zigaretten",
    "bereich": "Thekenbereich",
    "x": [
-    0.047,
-    0.848
+    0.051000000000000004,
+    0.844
    ],
    "t": [
-    0.06000000000000004,
-    0.38
+    0.06400000000000004,
+    0.376
    ],
-   "z": 1.4269999999999998,
+   "z": 1.4339999999999997,
    "hoehe": 0.15
   },
   {
@@ -1616,7 +3249,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": 0.929,
    "hoehe": 0.202
@@ -1629,7 +3262,7 @@
     2.04
    ],
    "t": [
-    0.8595,
+    0.859,
     1.681
    ],
    "z": 0.929,
@@ -1644,7 +3277,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": 1.15,
    "hoehe": 0.221
@@ -1657,7 +3290,7 @@
     2.04
    ],
    "t": [
-    0.8595,
+    0.859,
     1.681
    ],
    "z": 1.15,
@@ -1672,7 +3305,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": 1.39,
    "hoehe": 0.221
@@ -1685,7 +3318,7 @@
     2.04
    ],
    "t": [
-    0.8595,
+    0.859,
     1.681
    ],
    "z": 1.39,
@@ -1700,7 +3333,7 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": 1.63,
    "hoehe": 0.221
@@ -1714,10 +3347,11 @@
    ],
    "t": [
     0.019,
-    0.8405
+    0.84
    ],
    "z": 1.8699999999999999,
    "hoehe": 0.201
   }
- ]
+ ],
+ "mikro_x": 11.225
 }
