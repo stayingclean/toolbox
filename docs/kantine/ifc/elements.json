@@ -7,6 +7,41 @@
   "estimated": true
  },
  {
+  "guid": "0nXWeyzZHM4Ppv1zJFcYOj",
+  "name": "Ausgabetheke · Abdeckung",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2ZzA8HipjQTB0gyaYO295G",
+  "name": "Ausgabetheke · Korpus",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2NRykotZzPzOYLnwYGCfhB",
+  "name": "Ausgabetheke · Tablettrutsche Rohr 1",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2pkL6QWrbMf9OporhSYbJ$",
+  "name": "Ausgabetheke · Tablettrutsche Rohr 2",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0iX0VZ6LvGBPuN7N9Ct0TA",
+  "name": "Ausgabetheke · Tablettrutsche Rohr 3",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
   "guid": "3VO7M3GXbH2g69TaIBBxo0",
   "name": "Becherstapel 1",
   "floor": "BESTAND",
@@ -28,31 +63,269 @@
   "estimated": true
  },
  {
-  "guid": "1tKPhi02bUtvSLdVOg$mYI",
-  "name": "Eingang · Glastür",
+  "guid": "1EvBkqqEfSVe1IixrmrlIJ",
+  "name": "Eingang · Holzpfeiler 1",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "1ZLXCSmR5SABxy5gfU9MkM",
+  "name": "Eingang · Holzpfeiler 2",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "3A9rnGuc5OFA7tzLcd0HXR",
+  "name": "Eingang · Holzpfeiler 3",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "1D5bYPTWjIuOTuWlEQLUmN",
+  "name": "Eingang · Holzpfeiler 4",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "243mwadYjLevjm2Zpqk4k1",
+  "name": "Eingang · Holzpfeiler 5",
+  "floor": "RAUM",
+  "type": "IfcColumn",
+  "estimated": true
+ },
+ {
+  "guid": "04twR$nQHIrPbTWhJ9OaTG",
+  "name": "Eingang · Holzverkleidung über Öffnung 1",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "2pQn6zBznKTQ$w4elMbi6N",
+  "name": "Eingang · Holzverkleidung über Öffnung 2",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "2LWz8aAyTG_et06omSFTQc",
+  "name": "Eingang · Holzverkleidung über Öffnung 3",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "3UeiBTX_bHG9ycK79uNICT",
+  "name": "Eingang · Holzverkleidung über Öffnung 4",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "3sF3qx4K1Uw9mEwPZ4vYeI",
+  "name": "Eingang · Sauberlaufmatte",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "0fbbWUCp1Pn8QRX$nNck$w",
+  "name": "Eingang · Schiebetür links",
   "floor": "RAUM",
   "type": "IfcDoor",
   "estimated": true
  },
  {
-  "guid": "3Cpo$O4TTSzwMBZtbNLMCk",
-  "name": "Eingang · Holzpfosten links",
+  "guid": "2uvU_Yi$9K4P_15TeGSyD3",
+  "name": "Eingang · Schiebetür rechts",
+  "floor": "RAUM",
+  "type": "IfcDoor",
+  "estimated": true
+ },
+ {
+  "guid": "11opLFCFXObRbqK53tcInL",
+  "name": "Eingang · Schild Ausgang",
+  "floor": "RAUM",
+  "type": "IfcFurnishingElement",
+  "estimated": true
+ },
+ {
+  "guid": "25YLaQQRHHJOrXRucYRe8C",
+  "name": "Eingang · Seitenlicht 1",
+  "floor": "RAUM",
+  "type": "IfcWindow",
+  "estimated": true
+ },
+ {
+  "guid": "1R1V3DrLbTRxGQrsdm0kq5",
+  "name": "Eingang · Seitenlicht 2",
+  "floor": "RAUM",
+  "type": "IfcWindow",
+  "estimated": true
+ },
+ {
+  "guid": "1kxPv2$BrUCuPI_V0HIlJ4",
+  "name": "Eingang · Seitenlicht 3",
+  "floor": "RAUM",
+  "type": "IfcWindow",
+  "estimated": true
+ },
+ {
+  "guid": "2ufvJz6_rJ$gbFe5YBe3w8",
+  "name": "Eingang · Säule rechts",
   "floor": "RAUM",
   "type": "IfcColumn",
   "estimated": true
  },
  {
-  "guid": "0qTYQ7PU9V_9GsvlRryxYW",
-  "name": "Eingang · Holzpfosten rechts",
+  "guid": "202eBQBKHOQgyrml4crs9q",
+  "name": "Eingang · Windfang Aussentür",
   "floor": "RAUM",
-  "type": "IfcColumn",
+  "type": "IfcDoor",
   "estimated": true
  },
  {
-  "guid": "0tI8P$ibXIv9Ww4u82kHOe",
-  "name": "Eingang · Holzverkleidung über der Tür",
+  "guid": "2bf5sHIJDQUfn92FWvWlz9",
+  "name": "Eingang · Windfang Boden",
+  "floor": "RAUM",
+  "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "3wqN0s8P1LZwP0IQngvlHj",
+  "name": "Eingang · Windfang Decke",
   "floor": "RAUM",
   "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "2tz5fB8hfPcfjPFdC6XAvF",
+  "name": "Eingang · Windfang Matte",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "3s$obN13vRZg9FoIji1jzc",
+  "name": "Eingang · Windfang Wand links",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "2cDmuE3CnISxR7i_uFkmt4",
+  "name": "Eingang · Windfang Wand rechts",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "01tmbW7$5IYPJC5uvyNo_$",
+  "name": "Essbereich · Brüstung",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "0$gxaFKA1MkgmspX$Jwoay",
+  "name": "Essbereich · Holzdecke",
+  "floor": "DECKE",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "2zmM1o4mXPugRn0CtsdNBK",
+  "name": "Essbereich · Sprinklerrohr",
+  "floor": "DECKE",
+  "type": "IfcPipeSegment",
+  "estimated": true
+ },
+ {
+  "guid": "2nCllxQ_DSq8xeil0uxr2t",
+  "name": "Essbereich · Stuhl Lehne",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2RZFgc0u5Sj9CXV0aI8IJC",
+  "name": "Essbereich · Stuhl Sitz",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0dNywHqFrGaPH4ZoRLDnDl",
+  "name": "Essbereich · Tischfuss",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2bM0PuGcjG9OEVC$eDto_t",
+  "name": "Essbereich · Tischfuss Platte",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1_uAOO9cjVKucP1zXr_Kv9",
+  "name": "Essbereich · Tischplatte",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2$mHge9J9JOfTjvKYqd3_k",
+  "name": "Gang · Betonwand roh",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "0wEia66TrVy848ytBg$3rK",
+  "name": "Gang · Boden Porphyr",
+  "floor": "RAUM",
+  "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "2qUY1ARrbVjuFZaLHuVURX",
+  "name": "Glace-Truhe · Glasdeckel",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1nXkuF61nUoeJyiKH9SBBy",
+  "name": "Glace-Truhe · Korpus",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0wdh8RgsPGWPIefTgMTUNL",
+  "name": "Glace-Truhe · Rand",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1eL9M3YXrJ4BYMmGfQAVp1",
+  "name": "Glace-Truhe · Sockel",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2lONw2hanI0fI$6q0XKAb0",
+  "name": "Holzablage an der Wand",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
   "estimated": true
  },
  {
@@ -63,15 +336,92 @@
   "estimated": true
  },
  {
-  "guid": "2YfDlMKmjTjhOhrw22BdAT",
-  "name": "Küchenkorpus mit Schubladen",
+  "guid": "3c_nHbXL5TNALNRdoGQVVt",
+  "name": "Kasse",
   "floor": "BESTAND",
   "type": "IfcFurniture",
   "estimated": true
  },
  {
-  "guid": "1f1hIvtvTJI9Ocghx$lvaH",
-  "name": "Küchenkorpus · Abdeckung",
+  "guid": "3lQ69cRqLJExfFJ_zE4$MR",
+  "name": "Kuchenvitrine · Boden",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0KsG7ZOibTGh8mtUdykH8A",
+  "name": "Kuchenvitrine · Deckel",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3MySgqxyvHahjMyt61tJN0",
+  "name": "Kuchenvitrine · Glas",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "2UPAJzZILNKPZNE_mqbtDI",
+  "name": "Küche · Abhängung",
+  "floor": "DECKE",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "0i9WVDCAzSmPO3zdfAKBtz",
+  "name": "Küche · Boden",
+  "floor": "RAUM",
+  "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "3j2ON6b4PSEB_Eewvs1lup",
+  "name": "Küche · Deckenleuchte 1",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "0_f5XqC6DJWfryS1heGTRU",
+  "name": "Küche · Deckenleuchte 2",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "1KZy98BGfV98bgdAtTXIZS",
+  "name": "Küche · Deckenleuchte 3",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "1_98hE8bzRZvPlr4gv1Hvw",
+  "name": "Küche · Deckenleuchte 4",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "1wkGCUTaXNahF1VEIgLKYS",
+  "name": "Küchenzeile",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1Ipo4wez5IYuKltGB$M_2i",
+  "name": "Küchenzeile · Abdeckung",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "1$vdNom7DQXg$x1OETBABe",
+  "name": "Lautsprecher",
   "floor": "BESTAND",
   "type": "IfcFurniture",
   "estimated": true
@@ -79,6 +429,13 @@
  {
   "guid": "1IpZhC67jRPxkDLb8XczMf",
   "name": "Mikrowelle 1 (silber)",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "25lkOBmcDLDhbHbQ5tViie",
+  "name": "Mikrowelle 1 · Bedienfeld",
   "floor": "BESTAND",
   "type": "IfcFurniture",
   "estimated": true
@@ -112,6 +469,13 @@
   "estimated": true
  },
  {
+  "guid": "0QcJ1bB4bUAeeX8r9D0fEb",
+  "name": "Mikrowelle 2 · Bedienfeld",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
   "guid": "1ecz0N8MvJdxPmMjtLrVP_",
   "name": "Mikrowelle 2 · Drehknopf 1",
   "floor": "BESTAND",
@@ -133,8 +497,15 @@
   "estimated": true
  },
  {
-  "guid": "0$Bdnvc8zLa97605MPQob5",
-  "name": "Mikrowellenplatz · Betonwand",
+  "guid": "1ZU1E63uLNuus9kbBd8B2v",
+  "name": "Mikrowellenplatz · Betonscheibe Nische",
+  "floor": "RAUM",
+  "type": "IfcWall",
+  "estimated": true
+ },
+ {
+  "guid": "0OarN7vVHKtwhq8WCk8IEJ",
+  "name": "Mikrowellenplatz · Betonscheibe Wasserspender",
   "floor": "RAUM",
   "type": "IfcWall",
   "estimated": true
@@ -147,10 +518,66 @@
   "estimated": true
  },
  {
-  "guid": "2R2KkSXD5L7uuxyJpgANTm",
-  "name": "Mikrowellenplatz · Decke",
-  "floor": "DECKE",
+  "guid": "3rn63o21rK8edw00wMhZTt",
+  "name": "Mikrowellenplatz · Boden rechts",
+  "floor": "RAUM",
   "type": "IfcSlab",
+  "estimated": true
+ },
+ {
+  "guid": "3Cx1UR4O5NU9b90ZDLpYfZ",
+  "name": "Mikrowellenplatz · Decke weiss",
+  "floor": "DECKE",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "1pcF7VxffMVhje2FJq7bOw",
+  "name": "Mikrowellenplatz · Deckenstirn",
+  "floor": "DECKE",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "3irms5fwnRNA_r4fY12qzP",
+  "name": "Mikrowellenplatz · Einbauleuchte 1",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "2Z4Nq1QKjUtvy4znWsdYHN",
+  "name": "Mikrowellenplatz · Einbauleuchte 2",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "1f1TAIdS1Gl8pLfhy8K$QO",
+  "name": "Mikrowellenplatz · Einbauleuchte 3",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "2LJEpfsPXKieU9$04bAWHf",
+  "name": "Mikrowellenplatz · Einbauleuchte 4",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "0X0NLZzFbReg0ohcdd21Zw",
+  "name": "Mikrowellenplatz · Einbauleuchte 5",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "0pcmJsSxXG5vJxF_n5FpkA",
+  "name": "Mikrowellenplatz · Oberlicht",
+  "floor": "DECKE",
+  "type": "IfcWindow",
   "estimated": true
  },
  {
@@ -161,11 +588,11 @@
   "estimated": true
  },
  {
-  "guid": "1LCndAPkbQwhysg_xc3Juo",
-  "name": "Mikrowellenplatz · Wandscheibe links",
-  "floor": "RAUM",
-  "type": "IfcWall",
-  "estimated": true
+  "guid": "2Eyv7bZXjOU8fR_lMxSsli",
+  "name": "Regal 1 · Aufhängeleiste",
+  "floor": "NEU",
+  "type": "IfcFurniture",
+  "estimated": false
  },
  {
   "guid": "1qXAUHl65KmeV_gQOEzV7u",
@@ -175,29 +602,29 @@
   "estimated": false
  },
  {
-  "guid": "1SNGO$iKXM9wb9cNGlD5PY",
-  "name": "Regal 1 · Auszug Rückstück",
+  "guid": "0$HpvFwtfHHhKXv5WxjC7C",
+  "name": "Regal 1 · Auszug Zarge hinten",
   "floor": "NEU",
   "type": "IfcFurniture",
   "estimated": false
  },
  {
-  "guid": "3ksyKEQ$rJzhZUyiGaONlL",
-  "name": "Regal 1 · Auszug Seite links",
+  "guid": "3Cx_RZVUHMngfQ1bPEmauW",
+  "name": "Regal 1 · Auszug Zarge links",
   "floor": "NEU",
   "type": "IfcFurniture",
   "estimated": false
  },
  {
-  "guid": "21prrpLZXT3Rzi5jwtjQNC",
-  "name": "Regal 1 · Auszug Seite rechts",
+  "guid": "1xfT2QeljN_vMzmkAmehr1",
+  "name": "Regal 1 · Auszug Zarge rechts",
   "floor": "NEU",
   "type": "IfcFurniture",
   "estimated": false
  },
  {
-  "guid": "0ZNpVqobzTYfKEtR1Su6ky",
-  "name": "Regal 1 · Auszug Vorderstück",
+  "guid": "28Ge2Nq2nSegBA_q0lWsYN",
+  "name": "Regal 1 · Auszug Zarge vorne",
   "floor": "NEU",
   "type": "IfcFurniture",
   "estimated": false
@@ -448,15 +875,8 @@
   "estimated": false
  },
  {
-  "guid": "1uyqcMAz1UMOlYkymP5BFJ",
-  "name": "Stuhl · Lehne",
-  "floor": "BESTAND",
-  "type": "IfcFurniture",
-  "estimated": true
- },
- {
-  "guid": "0ZH3ia7cLI0e26T6lCdtO8",
-  "name": "Stuhl · Sitz",
+  "guid": "22rhXKXKrGI9zmaNJzNdpe",
+  "name": "Schüssel auf Mikrowelle 1",
   "floor": "BESTAND",
   "type": "IfcFurniture",
   "estimated": true
@@ -476,15 +896,15 @@
   "estimated": false
  },
  {
-  "guid": "2bqImjsODPs9azMumNLzpj",
-  "name": "Theke · Abhängung links",
-  "floor": "DECKE",
-  "type": "IfcCovering",
+  "guid": "26ENuplnnQXh57paQ0BasK",
+  "name": "Theke · Boden Porphyr",
+  "floor": "RAUM",
+  "type": "IfcSlab",
   "estimated": true
  },
  {
-  "guid": "0IFqHws8DJiQEIyBVWbt$2",
-  "name": "Theke · Boden",
+  "guid": "3pXfe5AiTOLQu1pcWrRmRQ",
+  "name": "Theke · Boden Porphyr vor der Küche",
   "floor": "RAUM",
   "type": "IfcSlab",
   "estimated": true
@@ -497,10 +917,87 @@
   "estimated": true
  },
  {
+  "guid": "0Nem$IhD9IZ9uUVhI9wj9X",
+  "name": "Theke · Einbauleuchte 1",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "0mEbap2BrHKRDPjgsTyEmB",
+  "name": "Theke · Einbauleuchte 2",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "2nQkiu1yjHtQx6qFeeFf1K",
+  "name": "Theke · Einbauleuchte 3",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "2b8rbZO9XJ6vMboZMC8szk",
+  "name": "Theke · Einbauleuchte 4",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "2LWbvqybfV_ODqzJzCBuXh",
+  "name": "Theke · Einbauleuchte 5",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
+  "guid": "3mDLBCkmLLQRkgm7i2lCse",
+  "name": "Theke · Einbauleuchte 6",
+  "floor": "DECKE",
+  "type": "IfcLightFixture",
+  "estimated": true
+ },
+ {
   "guid": "07WuVOOaDJ$wm0tZ9L1zvt",
   "name": "Theke · Fliesenspiegel",
   "floor": "RAUM",
   "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "0TrOtVuHbSX9wjZJyyMQhh",
+  "name": "Theke · Oberlicht 1",
+  "floor": "DECKE",
+  "type": "IfcWindow",
+  "estimated": true
+ },
+ {
+  "guid": "25IcnlUJ9Oj81lASKptzto",
+  "name": "Theke · Oberlicht 2",
+  "floor": "DECKE",
+  "type": "IfcWindow",
+  "estimated": true
+ },
+ {
+  "guid": "123E3eZO5Lnhyr4qA8V5r8",
+  "name": "Theke · Oberlicht 3",
+  "floor": "DECKE",
+  "type": "IfcWindow",
+  "estimated": true
+ },
+ {
+  "guid": "0HCH0WEnjUpfX7EK5axAKN",
+  "name": "Theke · Oberlicht 4",
+  "floor": "DECKE",
+  "type": "IfcWindow",
+  "estimated": true
+ },
+ {
+  "guid": "0BchrYAEXTHublcp6RKvjL",
+  "name": "Theke · Oberlicht 5",
+  "floor": "DECKE",
+  "type": "IfcWindow",
   "estimated": true
  },
  {
@@ -518,8 +1015,22 @@
   "estimated": true
  },
  {
-  "guid": "1WKbbPyvnVgub1J2$GrkuM",
-  "name": "Tiefkühltruhe",
+  "guid": "2CuKJGCjvKJ8TvUiRcXSR9",
+  "name": "Theke · Wandputz über den Fliesen",
+  "floor": "RAUM",
+  "type": "IfcCovering",
+  "estimated": true
+ },
+ {
+  "guid": "2MPCBDXmzHgPJxq9QaZ4XL",
+  "name": "Tritthocker",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3HMyguJ0fUSxWYwS1FMsC1",
+  "name": "Tritthocker · Deckel",
   "floor": "BESTAND",
   "type": "IfcFurniture",
   "estimated": true
@@ -560,6 +1071,27 @@
   "estimated": true
  },
  {
+  "guid": "1RU4yUPufTpfQuRZ6H1t5A",
+  "name": "Wasserspender · Becher 1",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3kerG3W7rKWwh8FMejMFKq",
+  "name": "Wasserspender · Becher 2",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "0mUsKM6L5TC9INJyw5vhwB",
+  "name": "Wasserspender · Becher 3",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
   "guid": "2ikEtDCrbR_h08ZX8jbzaV",
   "name": "Wasserspender · Front unten",
   "floor": "BESTAND",
@@ -569,6 +1101,13 @@
  {
   "guid": "0xGgsDOozTY9THHg5BeZky",
   "name": "Wasserspender · Kopf",
+  "floor": "BESTAND",
+  "type": "IfcFurniture",
+  "estimated": true
+ },
+ {
+  "guid": "3nkitEb25M_8Qom5Af652t",
+  "name": "Wasserspender · Sockel",
   "floor": "BESTAND",
   "type": "IfcFurniture",
   "estimated": true
