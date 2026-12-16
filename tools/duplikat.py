@@ -1,6 +1,6 @@
 """Duplikatpruefung fuer neue Skill-Vorschlaege (optional, per KI).
 
-Dieses Modul kennt weder Excel noch GitHub noch die Konsolenfuehrung. Es
+Dieses Modul kennt weder die Datenablage noch GitHub noch die Konsolenfuehrung. Es
 beantwortet genau eine Frage: „Aehnelt einer dieser neuen Vorschlaege einem
 Skill, den es schon gibt?" — und liefert die Treffer zurueck.
 
@@ -20,7 +20,7 @@ PROJEKT = Path(__file__).resolve().parent.parent
 PROMPT_DATEI = "duplikat_prompt.md"
 
 # Anzeige-Name je Stufenschluessel, damit die KI dieselben Woerter sieht wie
-# der Mensch in der Excel.
+# der Mensch in den Daten (Feld `stufe`).
 STUFEN_NAME = {"hoch": "Hoch", "mittel": "Mittel", "tief": "Tief"}
 
 # Rueckfall-Muster, falls Git nicht befragt werden kann (kein Repo, kein Git

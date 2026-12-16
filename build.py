@@ -1,38 +1,38 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["openpyxl"]
+# dependencies = ["pyyaml"]
 # ///
 """
 Skillsliste-Generator
 =====================
 
-Liest die Inhalte aus  skills_daten.xlsx  und erzeugt daraus die fertige
-Webseite  docs/skillsliste.html  (auf Basis von  template.html).
+Liest die Inhalte aus  daten/  (stufen.yaml und skills/<id>.yaml) und erzeugt
+daraus die fertige Webseite  docs/skillsliste.html  (auf Basis von
+template.html).
 
 Aufruf:  uv run build.py      (oder einfach build.bat doppelklicken)
 
 Es wird KEIN Code in der HTML-Datei verändert – nur die Inhalte (Texte und
-Emoji) werden aus der Excel-Datei eingesetzt. Das Layout/Design steckt
+Emoji) werden aus den Daten eingesetzt. Das Layout/Design steckt
 unverändert in template.html.
 """
 
 import base64
 import ipaddress
 import json
-import re
 import sys
-import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import openpyxl
+import daten
+from daten import slug
 
 # Konsole auf UTF-8 stellen, sonst scheitert das Drucken von Emoji/Umlauten.
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent
-XLSX = ROOT / "skills_daten.xlsx"
+DATEN = ROOT / "daten"
 TEMPLATE = ROOT / "template.html"
 OUTPUT = ROOT / "docs" / "skillsliste.html"   # generierte Skillsliste-Seite
 DATEN_JSON = ROOT / "docs" / "skills-daten.json"   # Datenstand für Formular + Worker
@@ -44,7 +44,7 @@ TEMPLATE_VORSCHLAG = ROOT / "template-vorschlag.html"
 OUTPUT_VORSCHLAG = ROOT / "docs" / "skill-vorschlagen.html"
 PLACEHOLDER_VORSCHLAG = "var DATEN = /*__BUILD_DATA__*/{};"
 
-# Anzeige-Name (Excel)  ->  interner Schlüssel (HTML/JS, darf sich NICHT ändern)
+# Anzeige-Name (Daten)  ->  interner Schlüssel (HTML/JS, darf sich NICHT ändern)
 STUFE_KEY = {"Hoch": "hoch", "Mittel": "mittel", "Tief": "tief"}
 STUFE_ORDER = ["hoch", "mittel", "tief"]
 
@@ -59,8 +59,7 @@ def sortier_schluessel(titel):
 
     Der zweite Teil ist der unveränderte Titel: Er entscheidet, wenn zwei
     Titel sich nur in Gross-/Kleinschreibung oder Umlauten unterscheiden.
-    Damit hängt die Reihenfolge NICHT an der Zeilenfolge in der Excel — die
-    Liste sieht nach einem Umsortieren der Mappe gleich aus wie vorher.
+    Damit hängt die Reihenfolge NICHT an der Reihenfolge der Dateien.
     """
     text = str(titel or "")
     return (text.casefold().translate(UMLAUTE), text)
@@ -71,13 +70,9 @@ def sortier_schluessel(titel):
 # tools/vorschlaege_holen.py importiert sie von hier und kann darum nicht
 # abweichen. Nur die JavaScript-Fassung muss von Hand nachgezogen werden —
 # wird das vergessen, lässt der Worker einen Link durch, den der Build
-# später ablehnt, und der Vorschlag steckt in der Excel fest.
-LINK_SPALTEN = ["Link1", "Link2", "Link3"]
+# später ablehnt, und der Vorschlag steckt in den Daten fest.
+MAX_LINKS = 3
 LINK_MAX_LAENGE = 300
-TEXT_SPALTEN = ["Text1", "Text2", "Text3"]
-# Adresse und Beschriftung gehoeren zusammen: sie werden gemeinsam gelesen,
-# gemeinsam geprueft und rutschen beim Zusammenschieben gemeinsam auf.
-LINK_PAARE = list(zip(LINK_SPALTEN, TEXT_SPALTEN))
 TEXT_MAX_LAENGE = 30
 
 # Linkverkürzer verbergen das Ziel vor der Freigabe – die Prüfung im Issue
@@ -98,7 +93,7 @@ def _ist_ip(host: str) -> bool:
 
 
 def pruefe_link(roh: str) -> tuple[str | None, str | None]:
-    """Prüft eine Bezugsquelle aus der Excel.
+    """Prüft eine Bezugsquelle aus den Daten.
 
     Liefert (url, None) bei gültigem Link, sonst (None, Meldung). Der Build ist
     die letzte Schranke vor der Website: eine kaputte Adresse soll hier
@@ -198,13 +193,6 @@ class BuildError(Exception):
 
 
 # ── Hilfsfunktionen ──────────────────────────────────────────
-def clean(value) -> str:
-    """Zellwert -> getrimmter String. Leere Zelle -> '' (nie 'None'/'nan')."""
-    if value is None:
-        return ""
-    return str(value).strip()
-
-
 def format_tip(tip: str) -> str:
     """Stellt der Birne 💡 voran (leerer Tipp bleibt leer).
 
@@ -219,197 +207,124 @@ def format_tip(tip: str) -> str:
     return f"💡 {tip}"
 
 
-def slug(label: str) -> str:
-    """Erzeugt eine interne, stabile ID aus dem Kategorie-Label.
+def pruefe_links(roh_links: list, wo: str, errors: list) -> list:
+    """Prüft die Bezugsquellen eines Skills und liefert sie als [{u, t}].
 
-    Nur intern verwendet (aktiver Tab-Zustand im JS) – nie sichtbar.
+    Dieselbe Adresse zweimal fällt still weg (der häufige Fall: derselbe
+    Shop-Knopf doppelt eingefügt). Nur wenn BEIDE Beschriftungen gesetzt und
+    verschieden sind, ist es vermutlich ein Tippfehler beim Einfügen – das
+    würde sonst eine Beschriftung wortlos verschlucken.
     """
-    text = label.lower()
-    text = text.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
-    text = text.replace("ß", "ss")
-    text = unicodedata.normalize("NFKD", text)
-    text = text.encode("ascii", "ignore").decode("ascii")
-    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
-    return text or "kat"
-
-
-def get_sheet(wb, name: str):
-    if name not in wb.sheetnames:
-        raise BuildError(
-            f"Das Blatt '{name}' fehlt in skills_daten.xlsx. "
-            f"Vorhandene Blätter: {', '.join(wb.sheetnames)}"
+    links = []
+    nummer_von = {}  # url -> Nummer der ersten Fundstelle
+    for nummer, link in enumerate(roh_links, start=1):
+        if not link["url"]:
+            errors.append(f"{wo}, Link {nummer}: Beschriftung ohne Adresse.")
+            continue
+        url, meldung = pruefe_link(link["url"])
+        if meldung:
+            errors.append(f"{wo}, Link {nummer}: {meldung}.")
+            continue
+        beschriftung, meldung = pruefe_text(link["text"])
+        if meldung:
+            errors.append(f"{wo}, Link {nummer}, Feld 'text': {meldung}.")
+            continue
+        vorhanden = next((v for v in links if v["u"] == url), None)
+        if vorhanden is not None:
+            if beschriftung and vorhanden["t"] and beschriftung != vorhanden["t"]:
+                errors.append(
+                    f"{wo}: Dieselbe Adresse steht als Link {nummer_von[url]} "
+                    f"und Link {nummer} mit unterschiedlicher Beschriftung "
+                    f"('{vorhanden['t']}' und '{beschriftung}')."
+                )
+            continue
+        nummer_von[url] = nummer
+        links.append({"u": url, "t": beschriftung})
+    if len(roh_links) > MAX_LINKS:
+        errors.append(
+            f"{wo}: höchstens {MAX_LINKS} Links je Skill "
+            f"(gefunden: {len(roh_links)})."
         )
-    return wb[name]
-
-
-def read_rows(ws, expected_header, optional_header=()):
-    """Liest ein Blatt als Liste von dicts {Spaltenname: Wert}.
-
-    Spalten aus `optional_header` werden gelesen, wenn sie vorhanden sind, und
-    sonst als leerer String geliefert – so bricht eine ältere Excel nicht.
-    Liefert zusätzlich die echte Excel-Zeilennummer für Fehlermeldungen.
-    """
-    rows = list(ws.iter_rows(values_only=True))
-    if not rows:
-        raise BuildError(f"Das Blatt '{ws.title}' ist leer.")
-    header = [clean(h) for h in rows[0]]
-    missing = [h for h in expected_header if h not in header]
-    if missing:
-        raise BuildError(
-            f"Im Blatt '{ws.title}' fehlen die Spalten: {', '.join(missing)}. "
-            f"Bitte die Kopfzeile nicht umbenennen."
-        )
-    alle = list(expected_header) + list(optional_header)
-    idx = {name: header.index(name) for name in alle if name in header}
-    out = []
-    for excel_row, raw in enumerate(rows[1:], start=2):
-        record = {name: "" for name in alle}
-        record.update(
-            {name: clean(raw[i]) if i < len(raw) else "" for name, i in idx.items()}
-        )
-        if not any(record.values()):
-            continue  # komplett leere Zeile überspringen
-        record["_row"] = excel_row
-        out.append(record)
-    return out
+    return links
 
 
 # ── Daten lesen & prüfen ─────────────────────────────────────
 def load_data():
-    if not XLSX.exists():
-        raise BuildError(f"Datei nicht gefunden: {XLSX.name}")
-
-    wb = openpyxl.load_workbook(XLSX, read_only=True, data_only=True)
-    stufen_rows = read_rows(
-        get_sheet(wb, "Stufen"),
-        ["Stufe", "Bezeichnung", "Bereich", "Icon", "Intro", "Farbe", "Farbe2", "Hell"],
-    )
-    kat_rows = read_rows(get_sheet(wb, "Kategorien"), ["Stufe", "Kategorie", "Icon"])
-    skill_rows = read_rows(
-        get_sheet(wb, "Skills"),
-        ["Stufe", "Kategorie", "Emoji", "Titel", "Beschreibung", "Tipp"],
-        optional_header=["Von", "Ergaenzt"] + LINK_SPALTEN + TEXT_SPALTEN,
-    )
-    wb.close()
+    try:
+        stufen_liste = daten.lade_stufen(DATEN)
+        skills = daten.lade_skills(DATEN)
+    except daten.DatenFehler as fehler:
+        raise BuildError(fehler.messages)
 
     errors = []
+    stufen_pfad = daten.anzeigepfad(DATEN / daten.STUFEN_DATEI)
 
-    def check_stufe(rec, blatt):
-        if rec["Stufe"] not in STUFE_KEY:
-            errors.append(
-                f"Blatt '{blatt}', Zeile {rec['_row']}: Stufe '{rec['Stufe']}' "
-                f"ist ungültig – erlaubt sind nur Hoch, Mittel oder Tief."
-            )
-            return None
-        return STUFE_KEY[rec["Stufe"]]
-
-    # Stufen-Metadaten
+    # Stufen-Metadaten und Kategorien (Reihenfolge je Stufe + Icon)
     stufen = {}
-    for rec in stufen_rows:
-        key = check_stufe(rec, "Stufen")
-        if key:
-            stufen[key] = rec
+    kat_order = {s: [] for s in STUFE_ORDER}   # key -> [(label, icon)]
+    kat_icon = {}                              # (key, label) -> icon
+    for nummer, rec in enumerate(stufen_liste, start=1):
+        key = STUFE_KEY.get(rec["stufe"])
+        if not key:
+            errors.append(
+                f"{stufen_pfad}, Stufe {nummer}: '{rec['stufe']}' ist ungültig "
+                f"– erlaubt sind nur Hoch, Mittel oder Tief."
+            )
+            continue
+        if key in stufen:
+            errors.append(f"{stufen_pfad}: Stufe '{rec['stufe']}' steht doppelt.")
+            continue
+        stufen[key] = rec
+        for kat in rec["kategorien"]:
+            label = kat["name"]
+            if not label:
+                errors.append(
+                    f"{stufen_pfad}, Stufe '{rec['stufe']}': Kategorie ohne Namen."
+                )
+                continue
+            if (key, label) in kat_icon:
+                errors.append(
+                    f"{stufen_pfad}: Kategorie '{label}' ist in Stufe "
+                    f"'{rec['stufe']}' doppelt."
+                )
+                continue
+            kat_icon[(key, label)] = kat["icon"]
+            kat_order[key].append((label, kat["icon"]))
     fehlend = [s for s in STUFE_ORDER if s not in stufen]
     if fehlend:
         namen = ", ".join(k for k, v in STUFE_KEY.items() if v in fehlend)
-        errors.append(f"Im Blatt 'Stufen' fehlen Zeilen für: {namen}.")
-
-    # Kategorien (Reihenfolge je Stufe + Icon)
-    kat_order = {s: [] for s in STUFE_ORDER}   # key -> [(label, icon)]
-    kat_icon = {}                              # (key, label) -> icon
-    for rec in kat_rows:
-        key = check_stufe(rec, "Kategorien")
-        if not key:
-            continue
-        label = rec["Kategorie"]
-        if not label:
-            errors.append(f"Blatt 'Kategorien', Zeile {rec['_row']}: Kategorie fehlt.")
-            continue
-        if (key, label) in kat_icon:
-            errors.append(
-                f"Blatt 'Kategorien', Zeile {rec['_row']}: Kategorie '{label}' "
-                f"ist in Stufe '{rec['Stufe']}' doppelt."
-            )
-            continue
-        kat_icon[(key, label)] = rec["Icon"]
-        kat_order[key].append((label, rec["Icon"]))
+        errors.append(f"In {stufen_pfad} fehlen die Stufen: {namen}.")
 
     # Skills den Kategorien zuordnen (sortiert wird weiter unten)
     skills_by = {}  # (key, label) -> [skill-dict]
-    for rec in skill_rows:
-        key = check_stufe(rec, "Skills")
+    for skill_id, rec in skills.items():
+        wo = daten.anzeigepfad(DATEN / daten.SKILLS_ORDNER / f"{skill_id}.yaml")
+        key = STUFE_KEY.get(rec["stufe"])
         if not key:
-            continue
-        label = rec["Kategorie"]
-        for feld in ("Emoji", "Titel", "Beschreibung"):
-            if not rec[feld]:
-                errors.append(
-                    f"Blatt 'Skills', Zeile {rec['_row']}: '{feld}' darf nicht leer sein."
-                )
-        if (key, label) not in kat_icon:
             errors.append(
-                f"Blatt 'Skills', Zeile {rec['_row']}: Kategorie '{label}' "
-                f"existiert in Stufe '{rec['Stufe']}' nicht "
-                f"(bitte zuerst im Blatt 'Kategorien' anlegen)."
+                f"{wo}: Stufe '{rec['stufe']}' ist ungültig – erlaubt sind nur "
+                f"Hoch, Mittel oder Tief."
             )
             continue
-        # Luecken werden zusammengeschoben: wer den ersten von zwei Links
-        # entfernt, soll die uebrigen nicht von Hand aufruecken muessen. Die
-        # Beschriftung wandert dabei mit ihrer Adresse mit.
-        links = []
-        link_spalten = {}  # url -> (Link-, Text-Spalte) der ersten Fundstelle
-        for spalte, textspalte in LINK_PAARE:
-            roh_url, roh_text = rec[spalte], rec[textspalte]
-            if not roh_url:
-                if roh_text:
-                    errors.append(
-                        f"Blatt 'Skills', Zeile {rec['_row']}, Spalte "
-                        f"'{textspalte}': Beschriftung ohne Adresse in "
-                        f"'{spalte}'."
-                    )
-                continue
-            url, meldung = pruefe_link(roh_url)
-            if meldung:
-                errors.append(
-                    f"Blatt 'Skills', Zeile {rec['_row']}, Spalte '{spalte}': "
-                    f"{meldung}."
-                )
-                continue
-            beschriftung, meldung = pruefe_text(roh_text)
-            if meldung:
-                errors.append(
-                    f"Blatt 'Skills', Zeile {rec['_row']}, Spalte "
-                    f"'{textspalte}': {meldung}."
-                )
-                continue
-            vorhanden = next((v for v in links if v["u"] == url), None)
-            if vorhanden is not None:
-                # Dieselbe Adresse zweimal ist der haeufige Fall (dieselben
-                # skills-box.ch-Knoepfe) und faellt bewusst still weg. Nur wenn
-                # BEIDE Beschriftungen gesetzt und verschieden sind, ist es
-                # vermutlich ein Tippfehler beim Einfuegen – das wuerde sonst
-                # eine Beschriftung wortlos verschlucken.
-                if beschriftung and vorhanden["t"] and beschriftung != vorhanden["t"]:
-                    erste_spalte, erste_textspalte = link_spalten[url]
-                    errors.append(
-                        f"Blatt 'Skills', Zeile {rec['_row']}: Dieselbe Adresse "
-                        f"steht in '{erste_spalte}' und '{spalte}' mit "
-                        f"unterschiedlicher Beschriftung ('{vorhanden['t']}' in "
-                        f"'{erste_textspalte}' und '{beschriftung}' in "
-                        f"'{textspalte}')."
-                    )
-                continue
-            link_spalten[url] = (spalte, textspalte)
-            links.append({"u": url, "t": beschriftung})
+        label = rec["kategorie"]
+        for feld in ("emoji", "titel", "beschreibung"):
+            if not rec[feld]:
+                errors.append(f"{wo}: Feld '{feld}' darf nicht leer sein.")
+        if (key, label) not in kat_icon:
+            errors.append(
+                f"{wo}: Kategorie '{label}' existiert in Stufe '{rec['stufe']}' "
+                f"nicht (bitte zuerst in {stufen_pfad} anlegen)."
+            )
+            continue
         skills_by.setdefault((key, label), []).append(
             {
-                "e": rec["Emoji"],
-                "t": rec["Titel"],
-                "b": rec["Beschreibung"],
-                "tip": format_tip(rec["Tipp"]),
-                "von": rec["Von"],
-                "erg": rec["Ergaenzt"],
-                "links": links,
+                "e": rec["emoji"],
+                "t": rec["titel"],
+                "b": rec["beschreibung"],
+                "tip": format_tip(rec["tipp"]),
+                "von": rec["von"],
+                "erg": rec["ergaenzt"],
+                "links": pruefe_links(rec["links"], wo, errors),
             }
         )
 
@@ -419,9 +334,7 @@ def load_data():
     # Innerhalb jeder Kategorie alphabetisch nach Titel. Die Gruppierung nach
     # Stufe und Kategorie bleibt unberührt — die Reihenfolge der Kategorien
     # kommt weiterhin aus dem Blatt 'Kategorien'.
-    # Zweck: Die Liste sieht immer gleich aus, egal in welcher Zeilenfolge die
-    # Skills in der Excel stehen. Übernommene Vorschläge werden ans Ende der
-    # Mappe angehängt und landeten sonst am Ende ihrer Kategorie.
+    # Zweck: Die Liste sieht immer gleich aus, egal wie die Dateien heissen.
     for liste in skills_by.values():
         liste.sort(key=lambda s: sortier_schluessel(s["t"]))
 
@@ -440,13 +353,13 @@ def load_data():
                 }
             )
         data[key] = {
-            "label": meta["Bezeichnung"],
-            "bereich": meta["Bereich"],
-            "farbe": meta["Farbe"],
-            "farbe2": meta["Farbe2"],
-            "hell": meta["Hell"],
-            "icon": meta["Icon"],
-            "intro": meta["Intro"],
+            "label": meta["bezeichnung"],
+            "bereich": meta["bereich"],
+            "farbe": meta["farbe"],
+            "farbe2": meta["farbe2"],
+            "hell": meta["hell"],
+            "icon": meta["icon"],
+            "intro": meta["intro"],
             "kategorien": kategorien,
         }
     return data
@@ -461,13 +374,13 @@ def _render(template_path, output_path, ersetzungen):
     if not template_path.exists():
         raise BuildError(f"Vorlage nicht gefunden: {template_path.name}")
     html = template_path.read_bytes().decode("utf-8-sig")  # evtl. BOM entfernen
-    for platzhalter, muster, daten in ersetzungen:
+    for platzhalter, muster, inhalt in ersetzungen:
         if platzhalter not in html:
             raise BuildError(
                 f"Platzhalter nicht in {template_path.name} gefunden. "
                 f"Die Vorlage muss '{platzhalter}' enthalten."
             )
-        payload = json.dumps(daten, ensure_ascii=False, separators=(", ", ": "))
+        payload = json.dumps(inhalt, ensure_ascii=False, separators=(", ", ": "))
         # Ausgabecodierung fuer den <script>-Block: sonst beendet ein </script>
         # im Freitext das Skriptelement und der Rest wird als Markup ausgefuehrt.
         payload = (
@@ -529,7 +442,7 @@ def main():
         render_vorschlag(data)
         write_daten_json(data)
     except BuildError as exc:
-        print("\n❌ Build abgebrochen – bitte folgendes in skills_daten.xlsx korrigieren:\n")
+        print("\n❌ Build abgebrochen – bitte folgendes in daten/ korrigieren:\n")
         for msg in exc.messages:
             print(f"   • {msg}")
         print()

@@ -1,0 +1,45 @@
+- stufe: Hoch
+  bezeichnung: Sehr hohe Anspannung
+  bereich: ab 70 %
+  icon: 🔥
+  intro: Jetzt helfen starke Sinnesreize — sie überwältigen den Suchtdruck und holen dich aus dem Hochalarm.
+  farbe: '#C62828'
+  farbe2: '#B71C1C'
+  hell: '#FFEBEE'
+  kategorien:
+  - name: Anti-Craving
+    icon: 🌶️
+  - name: Entspannend
+    icon: 😮‍💨
+  - name: Lösungsorientiert
+    icon: 🗺️
+- stufe: Mittel
+  bezeichnung: Mittlere Anspannung
+  bereich: 30 % – 70 %
+  icon: 🌊
+  intro: Ablenkung und Bewegung helfen jetzt am besten — bring Geist und Körper in Bewegung.
+  farbe: '#E65100'
+  farbe2: '#BF360C'
+  hell: '#FFF3E0'
+  kategorien:
+  - name: Ablenkend
+    icon: 🎯
+  - name: Entspannend
+    icon: 😮‍💨
+  - name: Lösungsorientiert
+    icon: 🗺️
+- stufe: Tief
+  bezeichnung: Tiefe Anspannung
+  bereich: bis 30 %
+  icon: 🌟
+  intro: Du kannst dich jetzt auf anspruchsvollere, kreative Aktivitäten einlassen — die Stille zulassen.
+  farbe: '#2E7D32'
+  farbe2: '#1B5E20'
+  hell: '#E8F5E9'
+  kategorien:
+  - name: Ablenkend
+    icon: 🎯
+  - name: Entspannend
+    icon: 😮‍💨
+  - name: Lösungsorientiert
+    icon: 🗺️

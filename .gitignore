@@ -32,10 +32,11 @@ neue_docs/
 # Sperrdateien, die Excel beim Oeffnen anlegt
 ~$*
 
-# Halb geschriebene Mappe aus einem abgebrochenen Lauf von vorschlaege.bat.
-# Normalerweise raeumt das Skript sie selbst weg; nach einem Stromausfall kann
-# sie liegen bleiben und wuerde sonst mit `git add -A` mitveroeffentlicht.
-*.xlsx.neu
+# Halb geschriebene Daten aus einem abgebrochenen Lauf von vorschlaege.bat
+# (daten/skills/<id>.yaml.neu). Normalerweise raeumt das Skript sie selbst weg;
+# nach einem Stromausfall koennen sie liegen bleiben und wuerden sonst mit
+# `git add -A` mitveroeffentlicht.
+*.neu
 
 # Eigene Ausdrucke der Budgetvorlage mit echten Zahlen — nie ins oeffentliche Repo
 Budgetvorlage-Ausdruck*.pdf

@@ -1,16 +1,10 @@
 import base64
 import json
 import re
-import sys
 
-import openpyxl
 import pytest
 
 import build
-
-sys.path.insert(0, str(build.ROOT / "tools"))
-
-import seed_excel  # noqa: E402
 
 SKILLS_HEADER = ["Stufe", "Kategorie", "Emoji", "Titel", "Beschreibung", "Tipp"]
 SKILLS_ROW = ["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen", "Kopfhörer"]
@@ -40,29 +34,29 @@ def ohne_umbrueche(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def test_von_wird_gelesen_wenn_spalte_vorhanden(mappe, monkeypatch):
-    pfad = mappe(SKILLS_HEADER + ["Von"], [SKILLS_ROW + ["Max"]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_von_wird_gelesen_wenn_spalte_vorhanden(datenordner, monkeypatch):
+    pfad = datenordner(SKILLS_HEADER + ["Von"], [SKILLS_ROW + ["Max"]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     daten = build.load_data()
     assert daten["hoch"]["kategorien"][0]["skills"][0]["von"] == "Max"
 
 
-def test_von_ist_leer_wenn_spalte_fehlt(mappe, monkeypatch):
-    pfad = mappe(SKILLS_HEADER, [SKILLS_ROW])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_von_ist_leer_wenn_spalte_fehlt(datenordner, monkeypatch):
+    pfad = datenordner(SKILLS_HEADER, [SKILLS_ROW])
+    monkeypatch.setattr(build, "DATEN", pfad)
     daten = build.load_data()
     assert daten["hoch"]["kategorien"][0]["skills"][0]["von"] == ""
 
 
-def test_pflichtspalte_fehlt_bricht_ab(mappe, monkeypatch):
-    pfad = mappe(["Stufe", "Kategorie", "Emoji", "Titel", "Beschreibung"], [SKILLS_ROW[:5]])
-    monkeypatch.setattr(build, "XLSX", pfad)
-    try:
+def test_pflichtfeld_fehlt_bricht_ab(datenordner, monkeypatch):
+    pfad = datenordner(["Stufe", "Kategorie", "Emoji", "Titel"], [SKILLS_ROW[:4]])
+    monkeypatch.setattr(build, "DATEN", pfad)
+    with pytest.raises(build.BuildError) as fehler:
         build.load_data()
-    except build.BuildError as fehler:
-        assert "Tipp" in str(fehler)
-    else:
-        raise AssertionError("BuildError erwartet")
+    meldung = str(fehler.value)
+    assert "'beschreibung' darf nicht leer sein" in meldung
+    # Die Meldung nennt die Datei, sonst sucht man in 116 Dateien.
+    assert "skills/musik-hoeren.yaml" in meldung
 
 
 def test_vorlage_enthaelt_namenszeile():
@@ -86,10 +80,10 @@ def test_vorlage_enthaelt_namenszeile():
     )
 
 
-def test_daten_json_wird_geschrieben(mappe, monkeypatch, tmp_path):
-    pfad = mappe(SKILLS_HEADER + ["Von"], [SKILLS_ROW + ["Max"]])
+def test_daten_json_wird_geschrieben(datenordner, monkeypatch, tmp_path):
+    pfad = datenordner(SKILLS_HEADER + ["Von"], [SKILLS_ROW + ["Max"]])
     ziel = tmp_path / "skills-daten.json"
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     monkeypatch.setattr(build, "DATEN_JSON", ziel)
 
     build.write_daten_json(build.load_data())
@@ -103,10 +97,10 @@ def test_daten_json_wird_geschrieben(mappe, monkeypatch, tmp_path):
     assert skill["von"] == "Max"
 
 
-def test_vorschlagsseite_wird_erzeugt(mappe, monkeypatch, tmp_path):
-    pfad = mappe(SKILLS_HEADER + ["Von"], [SKILLS_ROW + ["Max"]])
+def test_vorschlagsseite_wird_erzeugt(datenordner, monkeypatch, tmp_path):
+    pfad = datenordner(SKILLS_HEADER + ["Von"], [SKILLS_ROW + ["Max"]])
     ziel = tmp_path / "skill-vorschlagen.html"
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     monkeypatch.setattr(build, "OUTPUT_VORSCHLAG", ziel)
 
     build.render_vorschlag(build.load_data())
@@ -119,13 +113,13 @@ def test_vorschlagsseite_wird_erzeugt(mappe, monkeypatch, tmp_path):
     assert "/*__BUILD_DATA__*/" not in html
 
 
-def test_script_block_kann_nicht_verlassen_werden(mappe, monkeypatch, tmp_path):
+def test_script_block_kann_nicht_verlassen_werden(datenordner, monkeypatch, tmp_path):
     """Ein </script> im Freitext darf das Skriptelement nicht beenden."""
     gift = "</script><script>alert(1)</script>"
     zeile = SKILLS_ROW[:4] + [gift, "Kopfhörer"]
-    pfad = mappe(SKILLS_HEADER, [zeile])
+    pfad = datenordner(SKILLS_HEADER, [zeile])
     ziel = tmp_path / "skillsliste.html"
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     monkeypatch.setattr(build, "OUTPUT", ziel)
 
     build.render(build.load_data(), {})
@@ -143,11 +137,11 @@ def test_script_block_kann_nicht_verlassen_werden(mappe, monkeypatch, tmp_path):
     assert wieder["hoch"]["kategorien"][0]["skills"][0]["b"] == gift
 
 
-def test_daten_json_endet_mit_zeilenumbruch(mappe, monkeypatch, tmp_path):
+def test_daten_json_endet_mit_zeilenumbruch(datenordner, monkeypatch, tmp_path):
     """Feste Zeilenenden, sonst gibt es plattformabhängige Scheinunterschiede."""
-    pfad = mappe(SKILLS_HEADER, [SKILLS_ROW])
+    pfad = datenordner(SKILLS_HEADER, [SKILLS_ROW])
     ziel = tmp_path / "skills-daten.json"
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     monkeypatch.setattr(build, "DATEN_JSON", ziel)
 
     build.write_daten_json(build.load_data())
@@ -211,18 +205,18 @@ def test_vorschlagsvorlage_themengruppen_stehen_vor_schon_verwendet():
     assert erste_themengruppe < schon_verwendet_literal
 
 
-def test_erg_wird_gelesen_wenn_spalte_vorhanden(mappe, monkeypatch):
-    pfad = mappe(SKILLS_HEADER + ["Von", "Ergaenzt"], [SKILLS_ROW + ["Max", "Lea"]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_erg_wird_gelesen_wenn_spalte_vorhanden(datenordner, monkeypatch):
+    pfad = datenordner(SKILLS_HEADER + ["Von", "Ergaenzt"], [SKILLS_ROW + ["Max", "Lea"]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     daten = build.load_data()
     skill = daten["hoch"]["kategorien"][0]["skills"][0]
     assert skill["von"] == "Max"
     assert skill["erg"] == "Lea"
 
 
-def test_erg_ist_leer_wenn_spalte_fehlt(mappe, monkeypatch):
-    pfad = mappe(SKILLS_HEADER, [SKILLS_ROW])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_erg_ist_leer_wenn_spalte_fehlt(datenordner, monkeypatch):
+    pfad = datenordner(SKILLS_HEADER, [SKILLS_ROW])
+    monkeypatch.setattr(build, "DATEN", pfad)
     skill = build.load_data()["hoch"]["kategorien"][0]["skills"][0]
     assert skill["erg"] == ""
 
@@ -331,9 +325,9 @@ def test_vorschlagsvorlage_reiterleiste_ist_vollstaendig_ausgezeichnet():
     assert ".reiter[hidden]{display:none}" in vorlage
 
 
-def test_skills_werden_innerhalb_der_kategorie_alphabetisch_sortiert(mappe, monkeypatch):
-    """Damit die Liste unabhaengig von der Zeilenfolge in der Excel gleich aussieht."""
-    pfad = mappe(
+def test_skills_werden_innerhalb_der_kategorie_alphabetisch_sortiert(datenordner, monkeypatch):
+    """Damit die Liste unabhaengig von den Dateinamen gleich aussieht."""
+    pfad = datenordner(
         SKILLS_HEADER,
         [
             ["Hoch", "Ablenkung", "🎧", "Zitrone", "Sauer.", ""],
@@ -341,16 +335,16 @@ def test_skills_werden_innerhalb_der_kategorie_alphabetisch_sortiert(mappe, monk
             ["Hoch", "Ablenkung", "🌶️", "Musik hören", "Laut.", ""],
         ],
     )
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     daten = build.load_data()
     titel = [s["t"] for s in daten["hoch"]["kategorien"][0]["skills"]]
     assert titel == ["Ammoniak", "Musik hören", "Zitrone"]
 
 
-def test_umlaute_sortieren_wie_im_woerterbuch(mappe, monkeypatch):
+def test_umlaute_sortieren_wie_im_woerterbuch(datenordner, monkeypatch):
     """Ohne Sonderbehandlung stuende 'Duftoele' hinter 'Duftzone' – das oe liegt
     im Zeichensatz hinter dem z."""
-    pfad = mappe(
+    pfad = datenordner(
         SKILLS_HEADER,
         [
             ["Hoch", "Ablenkung", "🎧", "Duftzone", "Text.", ""],
@@ -358,30 +352,30 @@ def test_umlaute_sortieren_wie_im_woerterbuch(mappe, monkeypatch):
             ["Hoch", "Ablenkung", "🌶️", "Duftbaum", "Text.", ""],
         ],
     )
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     daten = build.load_data()
     titel = [s["t"] for s in daten["hoch"]["kategorien"][0]["skills"]]
     assert titel == ["Duftbaum", "Duftöle", "Duftzone"]
 
 
-def test_sortierung_haengt_nicht_an_der_zeilenfolge(mappe, monkeypatch):
+def test_sortierung_haengt_nicht_an_der_zeilenfolge(datenordner, monkeypatch):
     """Dieselben Skills in umgekehrter Zeilenfolge ergeben dieselbe Liste."""
     zeilen = [
         ["Hoch", "Ablenkung", "🎧", "Aal", "Text.", ""],
         ["Hoch", "Ablenkung", "🎵", "Ärger", "Text.", ""],
         ["Hoch", "Ablenkung", "🌶️", "Aber", "Text.", ""],
     ]
-    monkeypatch.setattr(build, "XLSX", mappe(SKILLS_HEADER, zeilen))
+    monkeypatch.setattr(build, "DATEN", datenordner(SKILLS_HEADER, zeilen))
     vorwaerts = [s["t"] for s in build.load_data()["hoch"]["kategorien"][0]["skills"]]
-    monkeypatch.setattr(build, "XLSX", mappe(SKILLS_HEADER, list(reversed(zeilen))))
+    monkeypatch.setattr(build, "DATEN", datenordner(SKILLS_HEADER, list(reversed(zeilen))))
     rueckwaerts = [s["t"] for s in build.load_data()["hoch"]["kategorien"][0]["skills"]]
     assert vorwaerts == rueckwaerts
     assert vorwaerts == ["Aal", "Aber", "Ärger"]
 
 
-def test_kategorien_behalten_ihre_reihenfolge(mappe, monkeypatch):
+def test_kategorien_behalten_ihre_reihenfolge(datenordner, monkeypatch):
     """Sortiert wird NUR innerhalb einer Kategorie – die Gruppierung bleibt."""
-    pfad = mappe(
+    pfad = datenordner(
         SKILLS_HEADER,
         [
             ["Hoch", "Ablenkung", "🎧", "Zitrone", "Text.", ""],
@@ -389,7 +383,7 @@ def test_kategorien_behalten_ihre_reihenfolge(mappe, monkeypatch):
         ],
         kategorien_rows=[["Hoch", "Ablenkung", "🎧"], ["Hoch", "Anti-Craving", "🌶️"]],
     )
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     kategorien = build.load_data()["hoch"]["kategorien"]
     assert [k["label"] for k in kategorien] == ["Ablenkung", "Anti-Craving"]
     assert [s["t"] for s in kategorien[0]["skills"]] == ["Zitrone"]
@@ -402,34 +396,23 @@ def erste_skills(daten):
     return daten["hoch"]["kategorien"][0]["skills"][0]
 
 
-def test_links_werden_gelesen(mappe, monkeypatch):
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["https://www.skillsbox.ch/p/1", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_links_werden_gelesen(datenordner, monkeypatch):
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + ["https://www.skillsbox.ch/p/1", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert erste_skills(build.load_data())["links"] == [
         {"u": "https://www.skillsbox.ch/p/1", "t": ""}
     ]
 
 
-def test_links_sind_leer_wenn_spalten_fehlen(mappe, monkeypatch):
-    pfad = mappe(SKILLS_HEADER, [SKILLS_ROW])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_links_sind_leer_ohne_links(datenordner, monkeypatch):
+    pfad = datenordner(SKILLS_HEADER, [SKILLS_ROW])
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert erste_skills(build.load_data())["links"] == []
 
 
-def test_luecke_wird_zusammengeschoben(mappe, monkeypatch):
-    """Wer den ersten von zwei Links entfernt, soll die uebrigen nicht
-    von Hand aufruecken muessen."""
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["", "https://a.ch/x", "https://b.ch/y"]])
-    monkeypatch.setattr(build, "XLSX", pfad)
-    assert erste_skills(build.load_data())["links"] == [
-        {"u": "https://a.ch/x", "t": ""},
-        {"u": "https://b.ch/y", "t": ""},
-    ]
-
-
-def test_doppelte_url_faellt_weg(mappe, monkeypatch):
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "https://a.ch/x", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_doppelte_url_faellt_weg(datenordner, monkeypatch):
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "https://a.ch/x", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert erste_skills(build.load_data())["links"] == [{"u": "https://a.ch/x", "t": ""}]
 
 
@@ -446,30 +429,29 @@ def test_doppelte_url_faellt_weg(mappe, monkeypatch):
         ("ftp://a.ch/x", "https://"),
     ],
 )
-def test_ungueltiger_link_bricht_ab(mappe, monkeypatch, url, teil):
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + [url, "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_ungueltiger_link_bricht_ab(datenordner, monkeypatch, url, teil):
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + [url, "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     with pytest.raises(build.BuildError) as fehler:
         build.load_data()
     meldung = str(fehler.value)
     assert teil in meldung
-    # Die Meldung muss Zeile UND Spalte nennen, sonst sucht man in der Excel.
-    assert "Zeile 2" in meldung
-    assert "Link1" in meldung
+    # Die Meldung muss Datei UND Link nennen, sonst sucht man lange.
+    assert "skills/musik-hoeren.yaml, Link 1" in meldung
 
 
-def test_zu_langer_link_bricht_ab(mappe, monkeypatch):
+def test_zu_langer_link_bricht_ab(datenordner, monkeypatch):
     lang = "https://a.ch/" + "x" * 300
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + [lang, "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + [lang, "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     with pytest.raises(build.BuildError) as fehler:
         build.load_data()
     assert "zu lang" in str(fehler.value).lower()
 
 
-def test_links_stehen_in_der_json(mappe, monkeypatch, tmp_path):
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_links_stehen_in_der_json(datenordner, monkeypatch, tmp_path):
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     ziel = tmp_path / "skills-daten.json"
     monkeypatch.setattr(build, "DATEN_JSON", ziel)
     build.write_daten_json(build.load_data())
@@ -544,7 +526,7 @@ def test_ergaenzen_fuellt_die_bestehenden_links_vor():
     # Traegt das Vorausfuellen die Links nicht mit, wuerde eine Ergaenzung sie
     # loeschen: das Uebernahme-Skript ersetzt die Spalten vollstaendig. Das
     # Formular schickt weiterhin nur Adressen (l.u), die Beschriftung pflegt
-    # allein die betreuende Person in der Excel.
+    # allein die betreuende Person in den Daten.
     assert "linksSetzen((s.links||[]).map(function(l){ return l.u||l; }));" in rumpf
 
 
@@ -552,105 +534,25 @@ def test_beide_absende_ruempfe_schicken_links():
     assert vorschlagsvorlage().count("links:linksLesen(),") == 2
 
 
-def test_seed_excel_kennt_die_linkspalten():
-    """Ein Zurücksetzen der Mappe darf die Bezugsquellen nicht verlieren."""
-    quelle = (build.ROOT / "tools" / "seed_excel.py").read_text(encoding="utf-8")
-    assert '"Link1", "Text1", "Link2", "Text2", "Link3", "Text3"' in quelle
-    assert 's.get("links"' in quelle
-
-
-def test_seed_excel_schreibt_die_links_richtig(monkeypatch, tmp_path):
-    """Fuehrt seed_excel.main() wirklich aus (statt nur den Quelltext zu
-    grep-en) und prueft die geschriebenen Zellen fuer 0, 1, 2 und 3 Links.
-    Deckt genau das ab, was der Quelltext-Test oben nicht sehen wuerde: eine
-    falsche Slice-Grenze, eine falsch herum aufgefuellte Liste oder vertauschte
-    Spalten wuerden hier auffliegen, dort nicht.
-    """
-    synthetisch = {
-        "hoch": {
-            "kategorien": [
-                {
-                    "label": "Testkategorie",
-                    "skills": [
-                        {"e": "🎧", "t": "Ohne Link", "b": "b", "links": []},
-                        {"e": "🎧", "t": "Ein Link", "b": "b",
-                         "links": [{"u": "https://a.ch", "t": "A"}]},
-                        {"e": "🎧", "t": "Zwei Links", "b": "b",
-                         "links": [{"u": "https://a.ch", "t": "A"},
-                                   {"u": "https://b.ch", "t": ""}]},
-                        {"e": "🎧", "t": "Drei Links", "b": "b",
-                         "links": [{"u": "https://a.ch", "t": "A"},
-                                   {"u": "https://b.ch", "t": "B"},
-                                   {"u": "https://c.ch", "t": "C"}]},
-                    ],
-                }
-            ]
-        }
-    }
-
-    # Beweis, dass die Umleitung wirklich greift, bevor main() ueberhaupt
-    # laeuft: main() liest OUT als Modul-Global bei jedem Aufruf frisch, ein
-    # monkeypatch.setattr auf das Modulattribut wirkt darum zuverlaessig (im
-    # Unterschied zu einem Default-Argument, das beim Definieren der Funktion
-    # gebunden wuerde). Die echte Mappe bleibt Beweis-Byte-fuer-Byte unberuehrt.
-    echte_mappe = seed_excel.ROOT / "skills_daten.xlsx"
-    vorher = echte_mappe.read_bytes()
-    ziel = tmp_path / "skills_daten.xlsx"
-    monkeypatch.setattr(seed_excel, "load_data", lambda: synthetisch)
-    monkeypatch.setattr(seed_excel, "OUT", ziel)
-
-    seed_excel.main()
-
-    assert echte_mappe.read_bytes() == vorher, "seed_excel hat die echte Mappe angefasst"
-    assert ziel.exists()
-
-    wb = openpyxl.load_workbook(ziel)
-    ws = wb["Skills"]
-    header = [c.value for c in ws[1]]
-    assert header == ["Stufe", "Kategorie", "Emoji", "Titel", "Beschreibung", "Tipp",
-                       "Von", "Ergaenzt",
-                       "Link1", "Text1", "Link2", "Text2", "Link3", "Text3"]
-
-    zeilen = {row[3].value: row for row in ws.iter_rows(min_row=2)}  # Titel -> Zeile
-
-    # openpyxl schreibt eine leere Zeichenkette nicht als "" in die Zelle,
-    # sondern laesst sie leer: beim erneuten Oeffnen liest eine so gespeicherte
-    # Zelle als None zurueck, nicht als "". Darum wird unten gegen None
-    # geprueft, nicht gegen "".
-    def links_spalten(titel):
-        zeile = zeilen[titel]
-        return [zeile[i].value for i in range(8, 14)]  # Link1..Text3
-
-    assert links_spalten("Ohne Link") == [None] * 6
-    assert links_spalten("Ein Link") == ["https://a.ch", "A", None, None, None, None]
-    assert links_spalten("Zwei Links") == [
-        "https://a.ch", "A", "https://b.ch", None, None, None
-    ]
-    assert links_spalten("Drei Links") == [
-        "https://a.ch", "A", "https://b.ch", "B", "https://c.ch", "C"
-    ]
-
-
 TEXT_HEADER = SKILLS_HEADER + ["Link1", "Text1", "Link2", "Text2", "Link3", "Text3"]
 
 
-def test_beschriftung_wird_gelesen(mappe, monkeypatch):
-    pfad = mappe(TEXT_HEADER, [SKILLS_ROW + ["https://a.ch/x", "Igelball", "", "", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_beschriftung_wird_gelesen(datenordner, monkeypatch):
+    pfad = datenordner(TEXT_HEADER, [SKILLS_ROW + ["https://a.ch/x", "Igelball", "", "", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert erste_skills(build.load_data())["links"] == [
         {"u": "https://a.ch/x", "t": "Igelball"}
     ]
 
 
-def test_beschriftung_ohne_adresse_bricht_ab(mappe, monkeypatch):
-    """Sonst staende eine Beschriftung ohne Ziel in der Mappe und niemand saehe es."""
-    pfad = mappe(TEXT_HEADER, [SKILLS_ROW + ["", "Igelball", "", "", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_beschriftung_ohne_adresse_bricht_ab(datenordner, monkeypatch):
+    """Sonst staende eine Beschriftung ohne Ziel in den Daten und niemand saehe es."""
+    pfad = datenordner(TEXT_HEADER, [SKILLS_ROW + ["", "Igelball", "", "", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     with pytest.raises(build.BuildError) as fehler:
         build.load_data()
     meldung = str(fehler.value)
-    assert "Text1" in meldung and "Link1" in meldung
-    assert "Zeile 2" in meldung
+    assert "skills/musik-hoeren.yaml, Link 1: Beschriftung ohne Adresse" in meldung
 
 
 @pytest.mark.parametrize(
@@ -661,80 +563,66 @@ def test_beschriftung_ohne_adresse_bricht_ab(mappe, monkeypatch):
         ("Siehe http://a.ch", "Adresse"),
     ],
 )
-def test_ungueltige_beschriftung_bricht_ab(mappe, monkeypatch, text, teil):
-    pfad = mappe(TEXT_HEADER, [SKILLS_ROW + ["https://a.ch/x", text, "", "", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_ungueltige_beschriftung_bricht_ab(datenordner, monkeypatch, text, teil):
+    pfad = datenordner(TEXT_HEADER, [SKILLS_ROW + ["https://a.ch/x", text, "", "", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     with pytest.raises(build.BuildError) as fehler:
         build.load_data()
     assert teil in str(fehler.value)
-    assert "Text1" in str(fehler.value)
+    assert "Link 1, Feld 'text'" in str(fehler.value)
 
 
-def test_genau_dreissig_zeichen_sind_erlaubt(mappe, monkeypatch):
-    pfad = mappe(TEXT_HEADER, [SKILLS_ROW + ["https://a.ch/x", "x" * 30, "", "", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+def test_genau_dreissig_zeichen_sind_erlaubt(datenordner, monkeypatch):
+    pfad = datenordner(TEXT_HEADER, [SKILLS_ROW + ["https://a.ch/x", "x" * 30, "", "", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert erste_skills(build.load_data())["links"][0]["t"] == "x" * 30
 
 
-def test_beschriftungen_folgen_ihrem_link_beim_zusammenschieben(mappe, monkeypatch):
-    """Luecke in Link1: Link2/Text2 ruecken gemeinsam auf, das Paar darf nicht
-    auseinanderfallen."""
-    pfad = mappe(
-        TEXT_HEADER,
-        [SKILLS_ROW + ["", "", "https://b.ch/y", "Massage", "https://c.ch/z", "Kette"]],
-    )
-    monkeypatch.setattr(build, "XLSX", pfad)
-    assert erste_skills(build.load_data())["links"] == [
-        {"u": "https://b.ch/y", "t": "Massage"},
-        {"u": "https://c.ch/z", "t": "Kette"},
-    ]
-
-
-def test_doppelte_adresse_mit_gleicher_beschriftung_faellt_weg(mappe, monkeypatch):
+def test_doppelte_adresse_mit_gleicher_beschriftung_faellt_weg(datenordner, monkeypatch):
     """Genuine Redundanz (z. B. dreimal derselbe skills-box.ch-Knopf mit
     derselben Beschriftung) faellt weiterhin still weg."""
-    pfad = mappe(
+    pfad = datenordner(
         TEXT_HEADER,
         [SKILLS_ROW + ["https://a.ch/x", "Igelball", "https://a.ch/x", "Igelball", "", ""]],
     )
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert erste_skills(build.load_data())["links"] == [
         {"u": "https://a.ch/x", "t": "Igelball"}
     ]
 
 
-def test_doppelte_adresse_mit_unterschiedlicher_beschriftung_bricht_ab(mappe, monkeypatch):
+def test_doppelte_adresse_mit_unterschiedlicher_beschriftung_bricht_ab(datenordner, monkeypatch):
     """Sonst verschluckte der Build wortlos eine der beiden Beschriftungen -
     genau der Fall, den die Beschriftung ueberhaupt erst ermoeglicht (z. B.
     dieselbe Adresse aus Versehen zweimal eingefuegt, mit je einem eigenen
     Text)."""
-    pfad = mappe(
+    pfad = datenordner(
         TEXT_HEADER,
         [SKILLS_ROW + ["https://a.ch/x", "Igelball", "https://a.ch/x", "Massagerolle", "", ""]],
     )
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     with pytest.raises(build.BuildError) as fehler:
         build.load_data()
     meldung = str(fehler.value)
-    assert "Zeile 2" in meldung
-    assert "Link1" in meldung and "Link2" in meldung
+    assert "skills/musik-hoeren.yaml" in meldung
+    assert "Link 1 und Link 2" in meldung
     assert "Igelball" in meldung and "Massagerolle" in meldung
 
 
-def test_doppelte_adresse_mit_leerer_beschriftung_faellt_weg(mappe, monkeypatch):
+def test_doppelte_adresse_mit_leerer_beschriftung_faellt_weg(datenordner, monkeypatch):
     """Fehlt bei einer der beiden Fundstellen die Beschriftung, ist das kein
     Widerspruch, sondern faellt wie bisher still weg."""
-    pfad = mappe(
+    pfad = datenordner(
         TEXT_HEADER,
         [SKILLS_ROW + ["https://a.ch/x", "Igelball", "https://a.ch/x", "", "", ""]],
     )
-    monkeypatch.setattr(build, "XLSX", pfad)
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert erste_skills(build.load_data())["links"] == [
         {"u": "https://a.ch/x", "t": "Igelball"}
     ]
 
 
-def test_favicon_wird_eingebettet(mappe, monkeypatch, tmp_path):
+def test_favicon_wird_eingebettet(datenordner, monkeypatch, tmp_path):
     ordner = tmp_path / "favicons"
     ordner.mkdir()
     # Kleinstes gueltiges PNG (1x1, transparent) - als base64, damit man es
@@ -745,21 +633,21 @@ def test_favicon_wird_eingebettet(mappe, monkeypatch, tmp_path):
     )
     (ordner / "a.ch.png").write_bytes(png)
     monkeypatch.setattr(build, "FAVICON_DIR", ordner)
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     icons = build.lade_favicons(build.load_data())
     assert list(icons) == ["a.ch"]
     assert icons["a.ch"].startswith("data:image/png;base64,")
 
 
-def test_fehlendes_favicon_bricht_den_build_nicht(mappe, monkeypatch, tmp_path):
+def test_fehlendes_favicon_bricht_den_build_nicht(datenordner, monkeypatch, tmp_path):
     """Wer eine Bezugsquelle bei einem neuen Haendler eintraegt, darf damit
     nicht die ganze Website blockieren."""
     leer = tmp_path / "leer"
     leer.mkdir()
     monkeypatch.setattr(build, "FAVICON_DIR", leer)
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert build.lade_favicons(build.load_data()) == {}
 
 
@@ -773,7 +661,7 @@ def test_vorlage_hat_den_icons_platzhalter():
     assert build.PLACEHOLDER_ICONS in vorlage
 
 
-def test_unlesbares_favicon_bricht_den_build_nicht(mappe, monkeypatch, tmp_path):
+def test_unlesbares_favicon_bricht_den_build_nicht(datenordner, monkeypatch, tmp_path):
     """Vorhanden heisst nicht lesbar. Ein einzelnes kaputtes Symbol darf die
     Website nicht lahmlegen - hier als Ordner statt Datei nachgestellt, das
     verhaelt sich auf jedem Betriebssystem gleich."""
@@ -781,12 +669,12 @@ def test_unlesbares_favicon_bricht_den_build_nicht(mappe, monkeypatch, tmp_path)
     ordner.mkdir()
     (ordner / "a.ch.png").mkdir()
     monkeypatch.setattr(build, "FAVICON_DIR", ordner)
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     assert build.lade_favicons(build.load_data()) == {}
 
 
-def test_icons_landen_im_gerenderten_html(mappe, monkeypatch, tmp_path):
+def test_icons_landen_im_gerenderten_html(datenordner, monkeypatch, tmp_path):
     """Ende-zu-Ende: eine befuellte Icon-Tabelle muss auch tatsaechlich in
     der erzeugten Seite ankommen, nicht nur der Platzhalter im Rohtemplate."""
     ordner = tmp_path / "favicons"
@@ -797,8 +685,8 @@ def test_icons_landen_im_gerenderten_html(mappe, monkeypatch, tmp_path):
     )
     (ordner / "a.ch.png").write_bytes(png)
     monkeypatch.setattr(build, "FAVICON_DIR", ordner)
-    pfad = mappe(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
-    monkeypatch.setattr(build, "XLSX", pfad)
+    pfad = datenordner(LINK_HEADER, [SKILLS_ROW + ["https://a.ch/x", "", ""]])
+    monkeypatch.setattr(build, "DATEN", pfad)
     ziel = tmp_path / "skillsliste.html"
     monkeypatch.setattr(build, "OUTPUT", ziel)
 
@@ -869,3 +757,22 @@ def test_symbol_schlaegt_in_der_icons_tabelle_nach():
         "catch(e){ return ''; } "
         "}"
     )
+
+
+def test_mehr_als_drei_links_brechen_ab(datenordner, monkeypatch):
+    """Excel hatte drei Spalten; eine Liste in YAML kennt keine Obergrenze."""
+    kopf = SKILLS_HEADER + ["Link1", "Link2", "Link3", "Link4"]
+    links = [f"https://a.ch/{n}" for n in range(4)]
+    monkeypatch.setattr(build, "DATEN", datenordner(kopf, [SKILLS_ROW + links]))
+    with pytest.raises(build.BuildError) as fehler:
+        build.load_data()
+    assert "höchstens 3 Links" in str(fehler.value)
+
+
+def test_kategorie_fehlt_nennt_die_stufendatei(datenordner, monkeypatch):
+    zeile = ["Hoch", "Gibtsnicht"] + SKILLS_ROW[2:]
+    monkeypatch.setattr(build, "DATEN", datenordner(SKILLS_HEADER, [zeile]))
+    with pytest.raises(build.BuildError) as fehler:
+        build.load_data()
+    assert "daten/stufen.yaml" in str(fehler.value) or "stufen.yaml" in str(fehler.value)
+    assert "Gibtsnicht" in str(fehler.value)
