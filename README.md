@@ -14,6 +14,16 @@ mit eingebettetem CSS/JavaScript und funktioniert auch komplett offline.
 | **Skillsliste** | Interaktive Skills zur Krisenbewältigung (nach Anspannungsgrad). | [öffnen](https://stayingclean.github.io/toolbox/skillsliste.html) |
 | **Budgetvorlage** | Einnahmen & Ausgaben erfassen, mehrere Varianten vergleichen, drucken. | [öffnen](https://stayingclean.github.io/toolbox/budgetvorlage.html) |
 | **Flyer-Editor** | Flyer direkt im Browser gestalten und als HTML, Bild (PNG/JPG) oder PDF speichern. | [öffnen](https://stayingclean.github.io/toolbox/flyer-editor.html) |
+| **Mit Claude arbeiten** | Anleitung für Papierkram mit KI-Unterstützung, mit fertigen Aufgaben-Ordnern (siehe unten). | [öffnen](https://stayingclean.github.io/toolbox/claude-anleitung/) |
+
+## Mit Claude arbeiten und ki-tasks
+
+Die Anleitung liegt hier in [`docs/claude-anleitung/`](docs/claude-anleitung/).
+Die Seiten, die den Aufgaben-Ordner und die einzelnen Aufgaben beschreiben
+(Wohnung, Stelle, Gesuche …), kommen aus dem Repo
+[**ki-tasks**](https://github.com/stayingclean/ki-tasks): Dort entstehen auch
+die Startordner zum Herunterladen. Wie es aufgebaut ist, steht im
+[README von ki-tasks](https://github.com/stayingclean/ki-tasks#readme).
 
 ---
 
@@ -107,5 +117,8 @@ sind in der Datei eingebettet; es wird nichts nachgeladen.
 - Die **Skillsliste** wird generiert (`skills_daten.xlsx` → `build.bat` /
   `uv run build.py` → `docs/skillsliste.html`); Details in
   [`ANLEITUNG.md`](ANLEITUNG.md).
+- Die Anleitung `docs/claude-anleitung/` wird beim Deployment mit Seiten aus
+  `stayingclean/ki-tasks` zusammengesetzt (`.github/workflows/deploy.yml`);
+  wer sie nur im Repo öffnet, findet diese Seiten nicht.
 - Konventionen für neue Seiten (Neutralisierung, eingebettetes CSS, Urheber-Credit
   in der Fusszeile) sind in [`CLAUDE.md`](CLAUDE.md) dokumentiert.
