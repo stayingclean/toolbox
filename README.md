@@ -104,7 +104,7 @@ sind in der Datei eingebettet; es wird nichts nachgeladen.
 ## Für Entwickler / Pflege
 
 - Quelle liegt im Wurzelverzeichnis, das veröffentlichte Ergebnis in [`docs/`](docs/).
-- Die **Skillsliste** wird generiert (`skills_daten.xlsx` → `build.bat` /
+- Die **Skillsliste** wird generiert (`daten/` → `build.bat` /
   `uv run build.py` → `docs/skillsliste.html`); Details in
   [`ANLEITUNG.md`](ANLEITUNG.md).
 - Konventionen für neue Seiten (Neutralisierung, eingebettetes CSS, Urheber-Credit

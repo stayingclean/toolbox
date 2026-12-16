@@ -93,7 +93,7 @@ links:
   Nicht mehr ganz atomar ist das Umlegen mehrerer Dateien — ein Abbruch genau
   dazwischen ist sehr unwahrscheinlich und mit `git restore daten/` behoben.
 - Weg: `skills_daten.xlsx`, `tools/seed_excel.py`, die Dropdown-Prüfung
-  (damit stehen die Stufen-Namen noch an fünf statt sechs Stellen).
+  (damit stehen die Stufen-Namen noch an vier statt sechs Stellen im Code).
 
 ### Phase 2 — ID als Schlüssel
 
