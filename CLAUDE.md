@@ -526,6 +526,9 @@ einführen.
    - Die Abfolge von `build.main()` steht in `build.alles_bauen()`, und der
      Wächter in `tests/test_tokens.py` ruft dieselbe Funktion auf — vorher
      war sie dort kopiert und lief beim Einbau der Rezepte prompt auseinander.
+   - In der Liste trägt eine Karte mit Rezept rechts nur das Zeichen 🥣
+     (`.sk-rz`), **ohne** Rahmen oder Farbe (Benutzer, 2026-12-17: die
+     stärkere Hervorhebung blieb der Vorschau vorbehalten).
    - Die Wischgeste schliesst den Dialog nur noch, wenn sein Inhalt ganz oben
      steht; sonst schloss ein langes Rezept beim Zurückscrollen.
 2. **`build.bat`** doppelklicken (bzw. `uv run build.py`) → erzeugt `docs/skillsliste.html`

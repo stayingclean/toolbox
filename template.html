@@ -147,6 +147,9 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .modal-links-icon{width:16px;height:16px;border-radius:3px;flex-shrink:0;object-fit:contain}
 .modal-links-liste a:hover{border-color:var(--active);background:var(--active-h)}
 .modal-links-fuss{margin-top:.55rem;font-size:.72rem;color:var(--muted)}
+/* Zeichen auf der Karte: dieser Skill hat ein Rezept. Bewusst nur das Zeichen,
+   ohne Rahmen oder Farbe — die Liste soll ruhig bleiben. */
+.sk-rz{flex-shrink:0;font-size:1rem;line-height:1}
 /* Rezepte: Liste im Skill, Rezept als zweite Ebene auf voller Höhe */
 .modal-rezepte{margin-top:1rem}
 .modal-rezepte-liste{display:flex;flex-direction:column;gap:.5rem}
@@ -465,13 +468,20 @@ function render(anim){
       card.style.animationDelay=(cardIdx*26)+'ms';
       card.setAttribute('role','button');
       card.setAttribute('tabindex','0');
-      card.setAttribute('aria-label',s.t+' — Details anzeigen');
+      var mitRezept=!!(s.rz&&s.rz.length);
+      card.setAttribute('aria-label',s.t+(mitRezept?', mit Rezept':'')+' — Details anzeigen');
 
       var ee=document.createElement('span'); ee.className='sk-e'; ee.textContent=s.e||'·';
       var tt=document.createElement('span'); tt.className='sk-t'; tt.textContent=s.t;
       var ar=document.createElement('span'); ar.className='sk-arr'; ar.textContent='›';
 
-      card.appendChild(ee); card.appendChild(tt); card.appendChild(ar);
+      card.appendChild(ee); card.appendChild(tt);
+      if(mitRezept){
+        var rz=document.createElement('span'); rz.className='sk-rz';
+        rz.setAttribute('aria-hidden','true'); rz.title='Mit Rezept zum Selbermachen';
+        rz.textContent='🥣'; card.appendChild(rz);
+      }
+      card.appendChild(ar);
 
       card.addEventListener('click', function(ev){ ripple(card,ev); openModal(sObj); });
       card.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter'){e.preventDefault();openModal(sObj);} });

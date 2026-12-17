@@ -198,7 +198,8 @@ dir. Das ist Absicht — eine Beschriftung ohne Ziel wäre sonst nie aufgefallen
 
 Ein Skill kann ein oder mehrere **Rezepte** haben. Im Detail-Dialog stehen sie
 unter «Selbst machen»; ein Tippen öffnet das Rezept mit Hinweis, Zutaten zum
-Abhaken und Schritten. Rezepte trägt nur die Betreuung ein — das Formular
+Abhaken und Schritten. In der Liste zeigt ein 🥣 rechts auf der Karte, dass
+der Skill ein Rezept hat. Rezepte trägt nur die Betreuung ein — das Formular
 kennt sie nicht.
 
 Ein Rezept steht am Ende der Skill-Datei, unter `rezepte:`:
