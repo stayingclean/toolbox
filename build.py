@@ -18,6 +18,7 @@ unverändert in template.html.
 """
 
 import base64
+import copy
 import ipaddress
 import json
 import sys
@@ -249,6 +250,65 @@ def pruefe_links(roh_links: list, wo: str, errors: list) -> list:
 
 
 # ── Daten lesen & prüfen ─────────────────────────────────────
+def pruefe_rezepte(roh_rezepte: list, wo: str, errors: list) -> list:
+    """Prüft die Rezepte eines Skills und liefert sie in der Form der Seite.
+
+    Hinweis und Quelle sind Pflicht: Die Rezepte stehen öffentlich, sind
+    nicht von uns getestet, und auf der Haut oder im Mund kann etwas
+    schiefgehen. Wer ein Rezept einträgt, muss sich dazu einen Satz
+    überlegen — ein leerer Hinweis fiele sonst niemandem auf.
+
+    Die ID eines Rezepts kommt aus seinem Titel (für die Adresse
+    `#skill/rezept`); zwei gleiche Titel im selben Skill gehen darum nicht.
+    """
+    rezepte, ids = [], set()
+    for nummer, r in enumerate(roh_rezepte, start=1):
+        wo_r = f"{wo}, Rezept {nummer}"
+        fehlt = [f for f in ("titel", "hinweis", "quelle", "zutaten", "schritte") if not r[f]]
+        if fehlt:
+            namen = ", ".join(f"'{f}'" for f in fehlt)
+            errors.append(f"{wo_r}: Feld {namen} darf nicht leer sein.")
+            continue
+        rid = slug(r["titel"])
+        if rid in ids:
+            errors.append(f"{wo_r}: Titel '{r['titel']}' steht in diesem Skill doppelt.")
+            continue
+        ids.add(rid)
+        link = ""
+        if r["quelle_link"]:
+            link, meldung = pruefe_link(r["quelle_link"])
+            if meldung:
+                errors.append(f"{wo_r}, Feld 'quelle_link': {meldung}.")
+                continue
+        rezepte.append({
+            "id": rid,
+            "t": r["titel"],
+            "dauer": r["dauer"],
+            "haltbar": r["haltbar"],
+            "hinweis": r["hinweis"],
+            "zutaten": r["zutaten"],
+            "schritte": r["schritte"],
+            "quelle": r["quelle"],
+            "ql": link,
+        })
+    return rezepte
+
+
+def ohne_rezepte(data: dict) -> dict:
+    """Der Datenstand für Formular und Worker: ohne Rezepte und Skill-IDs.
+
+    Beide brauchen sie nicht (Rezepte pflegt nur die Betreuung), und die
+    Formularseite lüde sonst jeden Rezepttext mit.
+    """
+    aus = copy.deepcopy(data)
+    for stufe in aus.values():
+        for kat in stufe["kategorien"]:
+            for skill in kat["skills"]:
+                skill.pop("id", None)
+                skill.pop("rz", None)
+    return aus
+
+
 def load_data():
     try:
         stufen_liste = daten.lade_stufen(DATEN)
@@ -316,17 +376,20 @@ def load_data():
                 f"nicht (bitte zuerst in {stufen_pfad} anlegen)."
             )
             continue
-        skills_by.setdefault((key, label), []).append(
-            {
-                "e": rec["emoji"],
-                "t": rec["titel"],
-                "b": rec["beschreibung"],
-                "tip": format_tip(rec["tipp"]),
-                "von": rec["von"],
-                "erg": rec["ergaenzt"],
-                "links": pruefe_links(rec["links"], wo, errors),
-            }
-        )
+        eintrag = {
+            "id": skill_id,
+            "e": rec["emoji"],
+            "t": rec["titel"],
+            "b": rec["beschreibung"],
+            "tip": format_tip(rec["tipp"]),
+            "von": rec["von"],
+            "erg": rec["ergaenzt"],
+            "links": pruefe_links(rec["links"], wo, errors),
+        }
+        rezepte = pruefe_rezepte(rec["rezepte"], wo, errors)
+        if rezepte:
+            eintrag["rz"] = rezepte
+        skills_by.setdefault((key, label), []).append(eintrag)
 
     if errors:
         raise BuildError(errors)
@@ -435,12 +498,22 @@ def write_daten_json(data: dict):
     )
 
 
+def alles_bauen() -> dict:
+    """Liest die Daten und schreibt alle drei erzeugten Dateien.
+
+    Eine Funktion, damit der Wächter in tests/test_tokens.py genau dieselbe
+    Folge prüft wie build.bat — eine Kopie davon liefe auseinander.
+    """
+    data = load_data()
+    render(data, lade_favicons(data))
+    render_vorschlag(ohne_rezepte(data))
+    write_daten_json(ohne_rezepte(data))
+    return data
+
+
 def main():
     try:
-        data = load_data()
-        render(data, lade_favicons(data))
-        render_vorschlag(data)
-        write_daten_json(data)
+        data = alles_bauen()
     except BuildError as exc:
         print("\n❌ Build abgebrochen – bitte folgendes in daten/ korrigieren:\n")
         for msg in exc.messages:

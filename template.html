@@ -17,6 +17,7 @@
   --muted:   #7A7268;
   --c-hoch:  #C62828;  --c-mittel:#E65100;  --c-tief: #2E7D32;
   --active:  #008080;  --active-h:#E6F2F2;  --active-2:#006666;
+  --warn:    #B45309;  --warn-h:  #FEF3E2;
   --r:14px;  --r-sm:10px;  --r-xs:7px;
   --tr: 0.3s cubic-bezier(.4,0,.2,1);
   --f-d:'Playfair Display',Georgia,serif;
@@ -146,12 +147,40 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .modal-links-icon{width:16px;height:16px;border-radius:3px;flex-shrink:0;object-fit:contain}
 .modal-links-liste a:hover{border-color:var(--active);background:var(--active-h)}
 .modal-links-fuss{margin-top:.55rem;font-size:.72rem;color:var(--muted)}
+/* Rezepte: Liste im Skill, Rezept als zweite Ebene auf voller Höhe */
+.modal-rezepte{margin-top:1rem}
+.modal-rezepte-liste{display:flex;flex-direction:column;gap:.5rem}
+.rz-zeile{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:var(--r-xs);padding:.65rem .85rem;cursor:pointer;min-height:52px}
+.rz-zeile:hover{border-color:var(--active)}
+.rz-zeile-text{flex:1;min-width:0}
+.rz-zeile b{display:block;font-size:.9rem}
+.rz-zeile small{color:var(--muted);font-size:.76rem}
+.rz-zeile-pfeil{color:var(--active);font-size:1.2rem}
+.modal.voll{max-height:100vh;max-height:100dvh;height:100vh;height:100dvh;border-radius:0}
+.rz-hd{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .8rem .5rem 1rem;border-bottom:1px solid var(--border)}
+.rz-zurueck{background:none;border:0;cursor:pointer;font:inherit;color:var(--active-2);font-weight:600;font-size:.9rem;min-height:44px;display:inline-flex;align-items:center;gap:.3rem;text-align:left}
+.rz-body{padding:1.1rem 1.2rem 2rem}
+.rz-titel{font-family:var(--f-d);font-size:clamp(1.2rem,4.5vw,1.5rem);line-height:1.15;outline:none}
+.rz-eckdaten{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.82rem;color:var(--muted);margin-top:.5rem}
+.rz-hinweis{margin-top:1rem;background:var(--warn-h);border-left:3px solid var(--warn);border-radius:0 var(--r-xs) var(--r-xs) 0;padding:.7rem .9rem;font-size:.86rem;line-height:1.5}
+.rz-hinweis b{color:var(--warn)}
+.rz-abschnitt{margin-top:1.3rem}
+.rz-zutaten{list-style:none}
+.rz-zutaten label{display:flex;align-items:center;gap:.7rem;min-height:44px;padding:.25rem 0;border-bottom:1px solid var(--border);font-size:.93rem;cursor:pointer}
+.rz-zutaten input{width:22px;height:22px;accent-color:var(--active);flex-shrink:0}
+.rz-zutaten input:checked+span{color:var(--muted);text-decoration:line-through}
+.rz-schritte{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:.7rem}
+.rz-schritte li{counter-increment:s;display:flex;gap:.75rem;font-size:.95rem;line-height:1.55}
+.rz-schritte li::before{content:counter(s);flex-shrink:0;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--active);color:#fff;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+.rz-quelle{margin-top:1.4rem;padding-top:.9rem;border-top:1px solid var(--border);font-size:.78rem;color:var(--muted);line-height:1.55}
+.rz-quelle a{color:var(--active-2)}
 /* Auf Desktop zentrieren */
 @media(min-width:580px){
   .modal-backdrop{align-items:center}
   .modal{border-radius:var(--r);max-height:70vh;max-height:70dvh;box-shadow:0 20px 60px rgba(0,0,0,.25);transform:scale(.95) translateY(10px)}
   .modal-backdrop.open .modal{transform:scale(1) translateY(0)}
   .modal-handle{display:none}
+  .modal.voll{height:auto;max-height:88vh;max-height:88dvh;border-radius:var(--r)}
 }
 
 /* ══ INFO-BEREICH ══════════════════════════════════════════ */
@@ -295,6 +324,7 @@ footer{text-align:center;padding:2rem 1rem;font-size:.74rem;color:var(--muted);b
 <!-- MODAL -->
 <div class="modal-backdrop" id="mb" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <div class="modal" id="modal">
+   <div id="m-skill">
     <div class="modal-handle"></div>
     <div class="modal-hd">
       <span class="modal-emoji" id="m-emoji">🌶️</span>
@@ -307,6 +337,10 @@ footer{text-align:center;padding:2rem 1rem;font-size:.74rem;color:var(--muted);b
     <div class="modal-body">
       <p class="modal-desc" id="m-desc"></p>
       <div class="modal-tip" id="m-tip"></div>
+      <div class="modal-rezepte" id="m-rezepte" hidden>
+        <div class="modal-links-titel">Selbst machen</div>
+        <div class="modal-rezepte-liste" id="m-rezepte-liste"></div>
+      </div>
       <div class="modal-links" id="m-links" hidden>
         <div class="modal-links-titel">Bezugsquellen</div>
         <div class="modal-links-liste" id="m-links-liste"></div>
@@ -314,6 +348,27 @@ footer{text-align:center;padding:2rem 1rem;font-size:.74rem;color:var(--muted);b
       </div>
       <div class="modal-von" id="m-von" hidden></div>
     </div>
+   </div>
+   <div id="m-rezept" hidden>
+    <div class="rz-hd">
+      <button class="rz-zurueck" id="rz-zurueck" type="button"><span aria-hidden="true">‹</span> <span id="rz-zurueck-text"></span></button>
+      <button class="modal-close" id="rz-close" aria-label="Schliessen">✕</button>
+    </div>
+    <div class="rz-body">
+      <div class="rz-titel" id="rz-titel" tabindex="-1"></div>
+      <div class="rz-eckdaten" id="rz-eckdaten"></div>
+      <div class="rz-hinweis"><b>Vorher lesen:</b> <span id="rz-hinweis"></span></div>
+      <div class="rz-abschnitt">
+        <div class="modal-links-titel">Zutaten</div>
+        <ul class="rz-zutaten" id="rz-zutaten"></ul>
+      </div>
+      <div class="rz-abschnitt">
+        <div class="modal-links-titel">So geht's</div>
+        <ol class="rz-schritte" id="rz-schritte"></ol>
+      </div>
+      <div class="rz-quelle" id="rz-quelle"></div>
+    </div>
+   </div>
   </div>
 </div>
 
@@ -404,7 +459,7 @@ function render(anim){
          nicht den Skill aus DATA. Fehlt eines, bleibt es im Dialog leer, ohne
          Fehlermeldung. Der Test dazu heisst
          test_karte_reicht_jedes_feld_weiter_das_der_dialog_liest. */
-      var sObj={lv:S.level,kid:k.id,klbl:k.label,idx:cardIdx,e:s.e,t:s.t,b:s.b,tip:s.tip,von:s.von,erg:s.erg,links:s.links};
+      var sObj={lv:S.level,kid:k.id,klbl:k.label,idx:cardIdx,id:s.id,e:s.e,t:s.t,b:s.b,tip:s.tip,von:s.von,erg:s.erg,links:s.links,rz:s.rz};
       var card=document.createElement('div');
       card.className='sk card-anim';
       card.style.animationDelay=(cardIdx*26)+'ms';
@@ -487,6 +542,24 @@ function openModal(s){
   });
   mLinks.hidden = !(s.links && s.links.length);
 
+  aktSkill = s;
+  mRezepteListe.textContent='';
+  (s.rz||[]).forEach(function(r){
+    var b=document.createElement('button');
+    b.type='button'; b.className='rz-zeile';
+    var text=document.createElement('span'); text.className='rz-zeile-text';
+    var titel=document.createElement('b'); titel.textContent=r.t;
+    var info=document.createElement('small');
+    info.textContent=r.zutaten.length+(r.zutaten.length===1?' Zutat':' Zutaten')+(r.dauer?' · '+r.dauer:'');
+    text.appendChild(titel); text.appendChild(info);
+    var pfeil=document.createElement('span'); pfeil.className='rz-zeile-pfeil'; pfeil.setAttribute('aria-hidden','true'); pfeil.textContent='›';
+    b.appendChild(text); b.appendChild(pfeil);
+    b.addEventListener('click', function(){ rezeptOeffnen(r, true); });
+    mRezepteListe.appendChild(b);
+  });
+  mRezepte.hidden = !(s.rz && s.rz.length);
+  skillEbeneZeigen();
+
   _scrollY=window.scrollY;
   mb.classList.add('open');
   document.body.style.position='fixed';
@@ -496,6 +569,11 @@ function openModal(s){
 }
 
 function closeModal(){
+  if(!mb.classList.contains('open')) return;
+  /* Der Eintrag, den das Rezept in den Verlauf gelegt hat, muss mit weg –
+     sonst führt die Zurück-Taste danach ins Leere. */
+  if(rezeptImVerlauf){ rezeptImVerlauf=false; history.back(); }
+  skillEbeneZeigen();
   mb.classList.remove('open');
   document.body.style.position='';
   document.body.style.top='';
@@ -503,15 +581,118 @@ function closeModal(){
   window.scrollTo(0,_scrollY);
 }
 
+/* ── REZEPTE ─────────────────────────────────────────────── */
+/* Ein Rezept öffnet sich als zweite Ebene im selben Dialog. Es legt einen
+   Eintrag in den Verlauf (#skill/rezept): Die Zurück-Taste des Handys führt
+   so zum Skill zurück, statt die Seite zu verlassen, und das Rezept hat eine
+   eigene Adresse zum Weitergeben. */
+var mSkill=el('m-skill'), mRezept=el('m-rezept');
+var mRezepte=el('m-rezepte'), mRezepteListe=el('m-rezepte-liste');
+var aktSkill=null, rezeptImVerlauf=false, wachSperre=null;
+
+function wachHalten(an){
+  /* Bildschirm an lassen, solange ein Rezept offen ist: man hat ölige Finger.
+     Wo der Browser es nicht kann, geschieht einfach nichts. */
+  try{
+    if(an && navigator.wakeLock){
+      navigator.wakeLock.request('screen').then(function(s){ wachSperre=s; }).catch(function(){});
+    } else if(!an && wachSperre){ wachSperre.release(); wachSperre=null; }
+  }catch(e){ wachSperre=null; }
+}
+
+function skillEbeneZeigen(){
+  mSkill.hidden=false; mRezept.hidden=true;
+  modal.classList.remove('voll');
+  wachHalten(false);
+}
+
+function rezeptOeffnen(r, verlauf){
+  el('rz-zurueck-text').textContent=aktSkill.t;
+  el('rz-titel').textContent=r.t;
+  var eck=el('rz-eckdaten'); eck.textContent='';
+  [['⏱ ',r.dauer],['🫙 ',r.haltbar]].forEach(function(p){
+    if(!p[1]) return;
+    var span=document.createElement('span'); span.textContent=p[0]+p[1]; eck.appendChild(span);
+  });
+  el('rz-hinweis').textContent=r.hinweis;
+  var zut=el('rz-zutaten'); zut.textContent='';
+  r.zutaten.forEach(function(z){
+    var li=document.createElement('li'), lab=document.createElement('label');
+    var box=document.createElement('input'); box.type='checkbox';
+    var span=document.createElement('span'); span.textContent=z;
+    lab.appendChild(box); lab.appendChild(span); li.appendChild(lab); zut.appendChild(li);
+  });
+  var sch=el('rz-schritte'); sch.textContent='';
+  r.schritte.forEach(function(x){ var li=document.createElement('li'); li.textContent=x; sch.appendChild(li); });
+  var q=el('rz-quelle'); q.textContent=r.quelle;
+  if(r.ql){
+    q.appendChild(document.createTextNode(' '));
+    var a=document.createElement('a'); a.href=r.ql; a.target='_blank'; a.rel='noopener noreferrer nofollow';
+    a.textContent='Zur Vorlage ↗'; q.appendChild(a);
+  }
+  if(verlauf){
+    history.pushState({rezept:r.id}, '', '#'+aktSkill.id+'/'+r.id);
+    rezeptImVerlauf=true;
+  }
+  mSkill.hidden=true; mRezept.hidden=false;
+  modal.classList.add('voll');
+  modal.scrollTop=0;
+  el('rz-titel').focus({preventScroll:true});
+  wachHalten(true);
+}
+
+window.addEventListener('popstate', function(){
+  if(rezeptImVerlauf){
+    rezeptImVerlauf=false;
+    skillEbeneZeigen();
+    modal.scrollTop=0;
+  }
+});
+document.addEventListener('visibilitychange', function(){
+  /* Der Browser gibt die Sperre frei, sobald die Seite verborgen war. */
+  if(document.visibilityState==='visible' && !mRezept.hidden) wachHalten(true);
+});
+el('rz-zurueck').addEventListener('click', function(){
+  if(rezeptImVerlauf) history.back();
+  else { skillEbeneZeigen(); modal.scrollTop=0; }
+});
+el('rz-close').addEventListener('click',closeModal);
+
+/* Aufruf über einen geteilten Link #skill/rezept: Stufe wählen, Skill und
+   Rezept öffnen. Die Adresse wird dabei zurückgesetzt und neu in den Verlauf
+   gelegt, damit «Zurück» zum Skill führt statt von der Seite weg. */
+function rezeptAusAdresse(){
+  var m=/^#([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(location.hash);
+  if(!m) return;
+  var gefunden=null;
+  Object.keys(DATA).forEach(function(lv){
+    DATA[lv].kategorien.forEach(function(k){
+      k.skills.forEach(function(s){
+        if(s.id!==m[1] || gefunden) return;
+        var r=(s.rz||[]).find(function(x){ return x.id===m[2]; });
+        if(r) gefunden={lv:lv,k:k,s:s,r:r};
+      });
+    });
+  });
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!gefunden) return;
+  selectLevel(gefunden.lv);
+  var s=gefunden.s, k=gefunden.k;
+  openModal({lv:gefunden.lv,kid:k.id,klbl:k.label,idx:0,id:s.id,e:s.e,t:s.t,b:s.b,tip:s.tip,von:s.von,erg:s.erg,links:s.links,rz:s.rz});
+  rezeptOeffnen(gefunden.r, true);
+}
+
 el('m-close').addEventListener('click',closeModal);
 mb.addEventListener('click',function(e){ if(e.target===mb) closeModal(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 
 /* Touch-Swipe nach unten schliesst Modal (mobile) */
-var touchY=0;
-modal.addEventListener('touchstart',function(e){ touchY=e.touches[0].clientY; },{passive:true});
+/* Nur wenn der Inhalt ganz oben steht: sonst schlösse beim Zurückscrollen
+   in einem langen Rezept jede Wischbewegung den Dialog. */
+var touchY=0, touchOben=true;
+modal.addEventListener('touchstart',function(e){ touchY=e.touches[0].clientY; touchOben=modal.scrollTop<=0; },{passive:true});
 modal.addEventListener('touchend',function(e){
-  if(e.changedTouches[0].clientY - touchY > 60) closeModal();
+  if(touchOben && e.changedTouches[0].clientY - touchY > 60) closeModal();
 },{passive:true});
 
 /* ── AMPEL-KLICK ─────────────────────────────────────────── */
@@ -531,6 +712,7 @@ function selectLevel(lv){
 
 /* ── INIT ────────────────────────────────────────────────── */
 setVars(S.level); updateAmpel(); render(false);
+rezeptAusAdresse();
 </script>
 </body>
 </html>

@@ -500,6 +500,34 @@ einführen.
    - der sichtbare Hinweis „(freiwillig, höchstens 3)" in derselben Datei
 
    Auch hier gibt es keine Sperre, die ein Auseinanderlaufen meldet.
+
+   **Rezepte** (`rezepte:` im Skill, Felder in `daten.REZEPT_FELDER`) pflegt
+   nur die Betreuung; Formular und Worker kennen sie nicht.
+
+   - `build.py` → `pruefe_rezepte`: **`hinweis` und `quelle` sind Pflicht**,
+     ebenso Titel, Zutaten und Schritte. Die Rezepte stehen öffentlich und
+     sind nicht getestet — ein leerer Hinweis fiele sonst niemandem auf.
+     `quelle_link` geht durch dieselbe `pruefe_link` wie die Bezugsquellen.
+   - Zutaten und Schritte sind **Listen von Texten**, keine Felder `menge`/
+     `zutat`: einfacher von Hand zu pflegen, die Ausrichtung der Mengen war
+     das nicht wert.
+   - Die ID eines Rezepts ist `slug(titel)`, die des Skills sein Dateiname.
+     Zusammen ergeben sie die Adresse `#<skill>/<rezept>`
+     (`history.pushState`): Die Zurück-Taste des Handys führt vom Rezept zum
+     Skill, und ein Rezept lässt sich als Link weitergeben. **Wer einen
+     Rezepttitel ändert, bricht geteilte Links darauf** — wie bei den Skills
+     gilt: Titel nur ändern, wenn es sein muss.
+   - `build.ohne_rezepte` nimmt Rezepte und Skill-IDs aus dem Datenstand für
+     `docs/skill-vorschlagen.html` und `docs/skills-daten.json` heraus. Beide
+     bleiben damit unverändert, und die Formularseite lädt keine Rezepttexte.
+   - `skill_aendern` übernimmt den Skill mit `dict(skill)`; die Rezepte
+     überleben so eine Ergänzung aus dem Formular
+     (`test_aenderung_am_skill_behaelt_die_rezepte`).
+   - Die Abfolge von `build.main()` steht in `build.alles_bauen()`, und der
+     Wächter in `tests/test_tokens.py` ruft dieselbe Funktion auf — vorher
+     war sie dort kopiert und lief beim Einbau der Rezepte prompt auseinander.
+   - Die Wischgeste schliesst den Dialog nur noch, wenn sein Inhalt ganz oben
+     steht; sonst schloss ein langes Rezept beim Zurückscrollen.
 2. **`build.bat`** doppelklicken (bzw. `uv run build.py`) → erzeugt `docs/skillsliste.html`
    aus `template.html` + `daten/`.
 3. Das Layout/Design steckt in `template.html` (nur die Datenzeile ist ein Platzhalter).

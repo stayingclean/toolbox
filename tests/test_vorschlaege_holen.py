@@ -361,6 +361,7 @@ def test_neuer_skill_wird_als_datei_angelegt(tmp_path):
         "von": "Max",
         "ergaenzt": "",
         "links": [],
+        "rezepte": [],
     }
 
 

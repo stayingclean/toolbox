@@ -217,14 +217,8 @@ def frisch_gebaut(tmp_path_factory):
         mp.setattr(build, "DATEN_JSON", ziel / "skills-daten.json")
 
         # Dieselbe Folge wie build.main(), ohne dessen Ausgabe (die rechnet
-        # Pfade relativ zu ROOT und scheiterte an tmp_path). Beides muss
-        # gemeinsam gepflegt werden: bekommt main() einen Schritt dazu, der die
-        # Skillsliste verändert, geht er an diesen Wächtern vorbei, solange er
-        # hier nicht ebenfalls steht.
-        daten = build.load_data()
-        build.render(daten, build.lade_favicons(daten))
-        build.render_vorschlag(daten)
-        build.write_daten_json(daten)
+        # Pfade relativ zu ROOT und scheiterte an tmp_path).
+        build.alles_bauen()
     return ziel
 
 

@@ -11,3 +11,18 @@ links:
   text: Pop Rocks
 - url: https://skills-king.ch/p/center-shock-mix/
   text: Center Shock
+rezepte:
+- titel: Brausepulver
+  dauer: 5 Min.
+  haltbar: mehrere Monate, trocken und verschlossen
+  hinweis: 'Zitronensäure reizt Augen und Atemwege: Pulver nicht einatmen, nicht in die Augen bringen. Nur messerspitzenweise nehmen, nicht löffelweise.'
+  zutaten:
+  - 1 TL Natron
+  - 1 TL Zitronensäure (Pulver)
+  - 3 TL Puderzucker
+  - 1 kleines, trockenes Glas mit Deckel
+  schritte:
+  - Alle Pulver in das trockene Glas geben.
+  - Deckel zu und gut schütteln, bis alles gleichmässig gemischt ist.
+  - 'Bei Bedarf eine Messerspitze auf die Zunge geben: Es prickelt und schmeckt kräftig sauer.'
+  quelle: Gängige Grundrezeptur, aus mehreren Anleitungen zusammengestellt. Nicht von uns getestet.

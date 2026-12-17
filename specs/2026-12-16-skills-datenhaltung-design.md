@@ -115,7 +115,7 @@ Prüfregeln für Python und Worker.
 - die 21 suchtspezifischen Skills: neutraler Grundtext, Suchtbezug als Zusatz
 - fachliche Entscheidung beim Benutzer, Vorschläge von Claude
 
-### Phase 4 — Rezepte
+### Phase 4 — Rezepte (umgesetzt, 2026-12-17)
 
 **Anzeige (Mobile zuerst):** Der Detail-Dialog bekommt den Abschnitt
 «Besorgen» mit *kaufen* (Shop-Links) und *selbst machen* (Rezepte). Ein Rezept
@@ -138,8 +138,32 @@ Prüfregeln für Python und Worker.
 - Hinweis/Sicherheit ist Pflichtfeld und steht oben
 - Schritte kurz halten (redaktionelle Regel)
 
-**Offen: Woher kommen die Rezepte?** Der Benutzer hat keine eigenen und will
-nicht alle selbst ausprobieren. Optionen:
+**Umgesetzt** mit folgenden Abweichungen vom Entwurf:
+
+- Kein gemeinsamer Abschnitt «Besorgen»: «Selbst machen» steht als eigener
+  Block über den Bezugsquellen. So sieht ein Skill ohne Rezept genau aus wie
+  vorher.
+- Zutaten als einfache Textliste, nicht als `menge`/`zutat`.
+- Der Link «Ausprobiert? Erzähl, wie es war» aus dem Entwurf fehlt: Das
+  Formular kann eine Rückmeldung zu einem Rezept nicht sauber annehmen (es
+  kennt nur neue Skills und Ergänzungen). Wieder anschauen, wenn Rückmeldungen
+  gewünscht sind.
+
+Erste Rezepte (Stand 2026-12-17): neuer Skill Hand-Peeling (zwei Peelings),
+dazu Brausepulver, Ingwer-Zitronen-Eiswürfel, Minz-Eiswürfel,
+Riechfläschchen, Reissocke und Badesalz, Stressball. Bewusst nicht: Ammoniak
+selbst ansetzen (gefährlich), Kühlpack mit Brennsprit (giftig, verwechselbar),
+Kochrezepte (ohne Ende).
+
+Bei den Skills der Stufe «Hoch» ist ein Rezept eine **Vorbereitung auf
+Vorrat**: Gemacht wird es in ruhigen Zeiten, gebraucht in der Krise.
+
+**Woher die Rezepte kommen (entschieden):** Grundrezepturen, aus mehreren
+Anleitungen zusammengestellt und als «nicht von uns getestet» gekennzeichnet
+(Option c unten); Pflicht-Hinweis je Rezept. Gegenlesen der Hinweise durch
+eine Fachperson empfohlen, nicht Voraussetzung.
+
+Die ursprünglich erwogenen Optionen:
 
 | | Aufwand | Vertrauen | Bemerkung |
 |---|---|---|---|

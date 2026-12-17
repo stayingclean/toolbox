@@ -30,9 +30,14 @@ SKILLS_ORDNER = "skills"
 # Reihenfolge = Reihenfolge in der Datei. Fehlt ein Feld, gilt es als leer.
 SKILL_FELDER = (
     "stufe", "kategorie", "emoji", "titel", "beschreibung", "tipp",
-    "von", "ergaenzt", "links",
+    "von", "ergaenzt", "links", "rezepte",
 )
 LINK_FELDER = ("url", "text")
+REZEPT_FELDER = (
+    "titel", "dauer", "haltbar", "hinweis", "zutaten", "schritte",
+    "quelle", "quelle_link",
+)
+LISTEN_IM_REZEPT = ("zutaten", "schritte")
 STUFE_FELDER = (
     "stufe", "bezeichnung", "bereich", "icon", "intro",
     "farbe", "farbe2", "hell", "kategorien",
@@ -188,8 +193,41 @@ def _lade_links(roh, wo: str, fehler: list) -> list[dict]:
     return links
 
 
+def _lade_textliste(roh, wo: str, fehler: list) -> list[str]:
+    """Eine Liste von Texten (Zutaten, Schritte); leere Einträge fallen weg."""
+    if roh is None:
+        return []
+    if not isinstance(roh, list):
+        fehler.append(f"{wo}: erwartet wird eine Liste (jede Zeile mit «- »).")
+        return []
+    texte = [_text(w, f"{wo}, Eintrag {i}", fehler) for i, w in enumerate(roh, 1)]
+    return [t for t in texte if t]
+
+
+def _lade_rezepte(roh, wo: str, fehler: list) -> list[dict]:
+    if roh is None:
+        return []
+    if not isinstance(roh, list):
+        fehler.append(f"{wo}, Feld 'rezepte': erwartet wird eine Liste.")
+        return []
+    rezepte = []
+    for i, eintrag in enumerate(roh, start=1):
+        wo_rezept = f"{wo}, Rezept {i}"
+        felder = _felder(eintrag, REZEPT_FELDER, wo_rezept, fehler)
+        if felder is None:
+            continue
+        rezept = {
+            f: _text(felder.get(f), f"{wo_rezept}, Feld '{f}'", fehler)
+            for f in REZEPT_FELDER if f not in LISTEN_IM_REZEPT
+        }
+        for f in LISTEN_IM_REZEPT:
+            rezept[f] = _lade_textliste(felder.get(f), f"{wo_rezept}, Feld '{f}'", fehler)
+        rezepte.append(rezept)
+    return rezepte
+
+
 def lade_skill(pfad: Path, fehler: list) -> dict | None:
-    """Ein Skill als dict mit allen SKILL_FELDER (leer = "", links = [])."""
+    """Ein Skill als dict mit allen SKILL_FELDER (leer = "", Listen = [])."""
     wo = anzeigepfad(pfad)
     vorher = len(fehler)
     roh = _lade_yaml(pfad, fehler)
@@ -203,9 +241,10 @@ def lade_skill(pfad: Path, fehler: list) -> dict | None:
         return None
     skill = {
         f: _text(felder.get(f), f"{wo}, Feld '{f}'", fehler)
-        for f in SKILL_FELDER if f != "links"
+        for f in SKILL_FELDER if f not in ("links", "rezepte")
     }
     skill["links"] = _lade_links(felder.get("links"), wo, fehler)
+    skill["rezepte"] = _lade_rezepte(felder.get("rezepte"), wo, fehler)
     return skill
 
 
@@ -278,9 +317,25 @@ def skill_als_yaml(skill: dict) -> str:
             ]
             if links:
                 aus["links"] = links
+        elif f == "rezepte":
+            rezepte = [_rezept_ohne_leeres(r) for r in skill.get("rezepte") or []]
+            rezepte = [r for r in rezepte if r]
+            if rezepte:
+                aus["rezepte"] = rezepte
         elif skill.get(f):
             aus[f] = skill[f]
     return als_yaml(aus)
+
+
+def _rezept_ohne_leeres(rezept: dict) -> dict:
+    aus = {}
+    for f in REZEPT_FELDER:
+        wert = rezept.get(f)
+        if f in LISTEN_IM_REZEPT:
+            wert = [w for w in wert or [] if w]
+        if wert:
+            aus[f] = wert
+    return aus
 
 
 def dateien_schreiben(inhalte: dict[Path, str]):

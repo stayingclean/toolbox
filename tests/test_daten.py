@@ -98,6 +98,7 @@ def test_schreiben_und_lesen_ergibt_dasselbe(tmp_path, titel):
         "beschreibung": "b", "tipp": "", "von": "", "ergaenzt": "",
         "links": [{"url": "https://a.ch/x", "text": "Igelball"},
                   {"url": "https://b.ch/y", "text": ""}],
+        "rezepte": [],
     }
     skill_datei(tmp_path, "a.yaml", daten.skill_als_yaml(skill))
     assert daten.lade_skills(tmp_path)["a"] == skill

@@ -194,6 +194,49 @@ wohin führt.
 **Wichtig:** Steht ein `text:` ohne `url:`, hält `build.bat` an und sagt es
 dir. Das ist Absicht — eine Beschriftung ohne Ziel wäre sonst nie aufgefallen.
 
+## Rezepte (selbst machen)
+
+Ein Skill kann ein oder mehrere **Rezepte** haben. Im Detail-Dialog stehen sie
+unter «Selbst machen»; ein Tippen öffnet das Rezept mit Hinweis, Zutaten zum
+Abhaken und Schritten. Rezepte trägt nur die Betreuung ein — das Formular
+kennt sie nicht.
+
+Ein Rezept steht am Ende der Skill-Datei, unter `rezepte:`:
+
+```yaml
+rezepte:
+- titel: Zucker-Öl-Peeling
+  dauer: 10 Min.
+  haltbar: 1 Woche im Glas
+  hinweis: Nicht auf offener oder gereizter Haut.
+  zutaten:
+  - 2 EL Zucker, weiss oder braun
+  - 1 EL Öl
+  schritte:
+  - Zucker und Öl mischen, bis es aussieht wie feuchter Sand.
+  - Auf die Hände geben und einmassieren.
+  quelle: Gängige Grundrezeptur, aus mehreren Anleitungen zusammengestellt. Nicht von uns getestet.
+```
+
+| Feld | Pflicht? | Inhalt |
+|---|---|---|
+| `titel` | ja | Name des Rezepts; zweimal derselbe im selben Skill geht nicht |
+| `hinweis` | **ja** | Was man vorher wissen muss (Allergie, Haut, Hitze …). Steht im Rezept zuoberst |
+| `zutaten` | ja | Liste, jede Zeile beginnt mit `- ` |
+| `schritte` | ja | Liste, jede Zeile beginnt mit `- `; ein bis zwei Sätze pro Schritt |
+| `quelle` | **ja** | Woher das Rezept kommt, und ob es getestet ist |
+| `quelle_link` | nein | Adresse der Vorlage (`https://…`), wenn es eine gibt |
+| `dauer`, `haltbar` | nein | z. B. `10 Min.` oder `3 Monate tiefgekühlt` |
+
+**Hinweis und Quelle sind Pflicht**, weil die Rezepte öffentlich stehen und
+nicht von uns getestet sind. `build.bat` hält an, wenn eines fehlt.
+
+**Rezepttexte immer in eigenen Worten schreiben**, nie aus einer Vorlage
+abschreiben: Zutatenlisten sind frei, Anleitungstexte nicht.
+
+Die Stolperfallen von oben gelten auch hier — vor allem der Doppelpunkt:
+`- '5 Tropfen Öl: Pfefferminze'` braucht Anführungszeichen.
+
 ## Wenn etwas nicht stimmt
 
 `build.bat` prüft die Daten und sagt **genau**, was zu korrigieren ist — z. B.:
