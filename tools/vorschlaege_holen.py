@@ -1,20 +1,20 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["openpyxl", "anthropic"]
+# dependencies = ["pyyaml", "anthropic"]
 # ///
 """
 Freigegebene Skill-Vorschläge übernehmen
 ========================================
 
 Holt aus dem Vorschlags-Repo alle offenen Issues mit dem Label „freigegeben",
-überträgt sie ins Blatt `Skills` von skills_daten.xlsx, schliesst die Issues und
-ruft anschliessend build.py auf.
+überträgt sie nach daten/skills/, schliesst die Issues und ruft anschliessend
+build.py auf.
 
 Zwei Arten von Vorschlägen:
-  • `neu`       – wird als neue Zeile angehängt
-  • `aenderung` – ersetzt die Texte der bestehenden Zeile (gefunden über Stufe +
-                  Kategorie + ursprünglicher Titel). `Von` bleibt stehen, die
-                  ergänzende Person kommt in `Ergaenzt` dazu.
+  • `neu`       – wird als neue Datei daten/skills/<id>.yaml angelegt
+  • `aenderung` – ersetzt die Texte des bestehenden Skills (gefunden über Stufe +
+                  Kategorie + ursprünglicher Titel). `von` bleibt stehen, die
+                  ergänzende Person kommt in `ergaenzt` dazu.
 
 Aufruf:  vorschlaege.bat      (oder `uv run tools/vorschlaege_holen.py`)
 
@@ -26,17 +26,11 @@ Voraussetzung: das GitHub-CLI `gh` ist installiert und angemeldet
 """
 
 import json
-import os
 import re
 import subprocess
 import sys
-import zipfile
 from collections import Counter
 from pathlib import Path
-
-import openpyxl
-from openpyxl.utils import get_column_letter
-from openpyxl.utils.exceptions import InvalidFileException
 
 import duplikat
 
@@ -47,14 +41,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Die URL-Regeln kommen aus build.py – EINE Quelle. Eine Kopie koennte
 # auseinanderlaufen: der Worker liesse dann etwas durch, das der Build spaeter
-# ablehnt, und der Vorschlag steckte in der Excel fest. build.py liegt im
+# ablehnt, und der Vorschlag steckte in den Daten fest. build.py liegt im
 # Wurzelverzeichnis, dieses Skript in tools/ – daher der Pfad-Eintrag.
 # (Die JavaScript-Fassung in worker/validate.js haelt niemand; dort ist beim
 # Aendern Handarbeit gefragt.)
 sys.path.insert(0, str(ROOT))
-from build import LINK_PAARE, LINK_SPALTEN, pruefe_link  # noqa: E402
-
-MAX_LINKS = len(LINK_SPALTEN)
+import daten  # noqa: E402
+from build import MAX_LINKS, pruefe_link  # noqa: E402
 
 # Anfang der Meldung, wenn eine Bezugsquelle die Pruefung nicht besteht.
 # Steht als Konstante da, weil die Rueckfrage diesen Fall wiedererkennen muss:
@@ -63,7 +56,7 @@ MAX_LINKS = len(LINK_SPALTEN)
 # einen frei getippten Text passte beim naechsten Umformulieren still nicht mehr.
 LINK_ABLEHNUNG = "Bezugsquelle abgelehnt: "
 
-XLSX = ROOT / "skills_daten.xlsx"
+DATEN = ROOT / "daten"
 BUILD = ROOT / "build.py"
 DATEN_JSON = ROOT / "docs" / "skills-daten.json"
 REPO = "stayingclean/skills-suggestions"
@@ -101,56 +94,41 @@ TEXTFELDER = ["titel", "beschreibung", "tipp", "von"]
 # Anzeigename -> Schluessel in docs/skills-daten.json
 STUFEN = {"Hoch": "hoch", "Mittel": "mittel", "Tief": "tief"}
 
-SPALTEN = [
-    ("Stufe", "stufe"),
-    ("Kategorie", "kategorie"),
-    ("Emoji", "emoji"),
-    ("Titel", "titel"),
-    ("Beschreibung", "beschreibung"),
-    ("Tipp", "tipp"),
-    ("Von", "von"),
-    # Adresse und Beschriftung interleaved (wie tools/seed_excel.py sie
-    # schreibt): sonst landen neu angelegte Spalten gruppiert am Ende, drei
-    # Spalten von ihrer Adresse entfernt.
-    ("Link1", "link1"),
-    ("Text1", "text1"),
-    ("Link2", "link2"),
-    ("Text2", "text2"),
-    ("Link3", "link3"),
-    ("Text3", "text3"),
+# Bei einer Aenderung werden NUR diese Felder ueberschrieben. `stufe` und
+# `kategorie` bleiben, weil sie mit dem Titel den Schluessel zum alten Skill
+# bilden; `von` bleibt, damit die urspruenglich beitragende Person genannt
+# bleibt. Die Links werden eigens behandelt (Beschriftung, siehe skill_aendern).
+FELDER_AENDERUNG = [
+    ("emoji", "emoji"),
+    ("titel", "titel"),
+    ("beschreibung", "beschreibung"),
+    ("tipp", "tipp"),
+    ("ergaenzt", "erg"),
+]
+# Feld im Skill  <-  Schluessel im Vorschlag (neuer Skill)
+FELDER_NEU = [
+    ("stufe", "stufe"),
+    ("kategorie", "kategorie"),
+    ("emoji", "emoji"),
+    ("titel", "titel"),
+    ("beschreibung", "beschreibung"),
+    ("tipp", "tipp"),
+    ("von", "von"),
 ]
 
-# Bei einer Aenderung werden NUR diese Spalten ueberschrieben. `Stufe` und
-# `Kategorie` bleiben, weil sie mit dem Titel den Schluessel zur alten Zeile
-# bilden; `Von` bleibt, damit die urspruenglich beitragende Person genannt bleibt.
-SPALTEN_AENDERUNG = [
-    ("Emoji", "emoji"),
-    ("Titel", "titel"),
-    ("Beschreibung", "beschreibung"),
-    ("Tipp", "tipp"),
-    ("Ergaenzt", "erg"),
-    ("Link1", "link1"),
-    ("Link2", "link2"),
-    ("Link3", "link3"),
-]
 
-# Ueber diese drei Spalten wird die zu aendernde Zeile gesucht.
-SCHLUESSEL_SPALTEN = ["Stufe", "Kategorie", "Titel"]
+class SkillNichtGefunden(Exception):
+    """Der zu aendernde Skill steht nicht (mehr) in den Daten."""
 
 
-class ZeileNichtGefunden(Exception):
-    """Der zu aendernde Skill steht nicht (mehr) in der Excel."""
-
-
-class ZeileMehrdeutig(Exception):
-    """Mehrere Zeilen passen auf denselben Schluessel – hier wird nicht geraten."""
+class SkillMehrdeutig(Exception):
+    """Mehrere Skills passen auf denselben Schluessel – hier wird nicht geraten."""
 
 
 BLOCK = re.compile(r"<!--\s*vorschlag\s*(\{.*?\})\s*-->", re.DOTALL)
 
-# Unsichtbare Steuerzeichen, die Excel nicht speichern kann. Tabulator (\x09),
-# Zeilenumbruch (\x0a) und Wagenruecklauf (\x0d) fehlen bewusst in der Liste:
-# sie sind sichtbarer Text und in Excel erlaubt.
+# Unsichtbare Steuerzeichen. Tabulator (\x09), Zeilenumbruch (\x0a) und
+# Wagenruecklauf (\x0d) fehlen bewusst in der Liste: sie sind sichtbarer Text.
 STEUERZEICHEN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
@@ -158,9 +136,8 @@ def sauber(wert) -> str:
     """Text ohne unsichtbare Steuerzeichen, aussen getrimmt.
 
     Wer aus Word oder einem PDF kopiert, schleppt gelegentlich Steuerzeichen
-    mit. Excel kann sie nicht speichern – openpyxl bricht beim Schreiben mit
-    IllegalCharacterError ab, und die einreichende Person saesse fest. Die
-    Zeichen tragen keine Bedeutung, darum werden sie still entfernt statt den
+    mit. Sie tragen keine Bedeutung, landeten aber als Escape-Folgen wie
+    `\x07` in der YAML-Datei. Darum werden sie still entfernt statt den
     Vorschlag abzulehnen: mit einer Meldung „Steuerzeichen gefunden" koennte
     niemand etwas anfangen, man sieht sie ja nicht.
     """
@@ -287,19 +264,20 @@ def pruefe_eintrag(eintrag: dict, daten: dict):
 
 
 def bereinigt(eintrag: dict) -> dict:
-    """Liefert eine Kopie mit getrimmten Werten fuer alle Excel-Spalten.
+    """Liefert eine Kopie mit getrimmten Werten fuer alle Felder.
 
     pruefe_eintrag() prueft Laengen und Inhalte auf der getrimmten Fassung
     (`.strip()`), aber der rohe Eintrag enthaelt noch den Randweissraum. Ohne
     diesen Schritt wuerde z. B. ein Titel aus 60 Zeichen plus zwei Leerzeichen
-    die Pruefung bestehen und trotzdem mit 62 Zeichen in der Excel landen.
+    die Pruefung bestehen und trotzdem mit 62 Zeichen in den Daten landen.
+
+    `links` wird zur Liste getrimmter, nicht leerer, eindeutiger Adressen.
+    Idempotent: zweimal bereinigt ist dasselbe wie einmal.
     """
     ergebnis = dict(eintrag)
-    for schluessel in {s for _, s in SPALTEN} | {s for _, s in SPALTEN_AENDERUNG}:
+    for schluessel in {s for _, s in FELDER_NEU} | {s for _, s in FELDER_AENDERUNG}:
         ergebnis[schluessel] = sauber(eintrag.get(schluessel))
 
-    # Die Liste aus dem Issue auf die drei Excel-Spalten verteilen. Luecken
-    # entstehen dabei nicht: leere Eintraege fallen weg, der Rest rueckt auf.
     rohe = eintrag.get("links")
     rohe = rohe if isinstance(rohe, list) else []
     liste = []
@@ -307,9 +285,7 @@ def bereinigt(eintrag: dict) -> dict:
         url = sauber(roh)
         if url and url not in liste:
             liste.append(url)
-    for i in range(len(LINK_SPALTEN)):
-        ergebnis[f"link{i + 1}"] = liste[i] if i < len(liste) else ""
-
+    ergebnis["links"] = liste
     return ergebnis
 
 
@@ -371,219 +347,125 @@ def hat_label(issue: dict, name: str) -> bool:
     return any(l.get("name") == name for l in issue.get("labels", []))
 
 
-def speichern(wb, pfad: Path):
-    """Speichert die Mappe – oder sagt verstaendlich, warum es nicht geht.
+def finde_skill(skills: dict, e: dict) -> str:
+    """ID des Skills, den eine Aenderung meint (Stufe + Kategorie + alter Titel)."""
+    original = sauber(e.get("original"))
+    if not original:
+        # Ohne diese Sperre wuerde ein leerer Titel auf einen Skill mit leerem
+        # Titel passen und den falschen ueberschreiben. pruefe_eintrag faengt
+        # den Fall ebenfalls ab – hier steht er noch einmal, direkt vor dem
+        # Schreiben.
+        raise SkillNichtGefunden(
+            f"ohne urspruenglichen Titel ({e['stufe']} / {e['kategorie']})"
+        )
+    treffer = [
+        skill_id
+        for skill_id, s in skills.items()
+        if s["stufe"] == e["stufe"]
+        and s["kategorie"] == e["kategorie"]
+        and s["titel"] == original
+    ]
+    if not treffer:
+        raise SkillNichtGefunden(f"'{original}' in {e['stufe']} / {e['kategorie']}")
+    if len(treffer) > 1:
+        # Nicht den ersten nehmen: dann wuerde womoeglich der falsche Skill
+        # geaendert, ohne dass es jemand merkt.
+        dateien = ", ".join(f"{t}.yaml" for t in treffer)
+        raise SkillMehrdeutig(
+            f"'{original}' in {e['stufe']} / {e['kategorie']} steht in {dateien}"
+        )
+    return treffer[0]
 
-    Geschrieben wird zuerst in eine Nachbardatei; erst wenn sie vollstaendig
-    dasteht, wird sie an die Stelle der alten gelegt (`os.replace`, unter
-    Windows ein einziger Schritt). Bricht das Schreiben mittendrin ab – volle
-    Festplatte, abgezogener USB-Stick –, bleibt die alte Datei unversehrt.
-    Direkt auf die Zieldatei geschrieben waere sie in diesem Moment auf halber
-    Laenge abgeschnitten und nicht mehr lesbar; die Excel ist aber das
-    Original, aus dem alles andere erzeugt wird, und es gibt keine zweite
-    Quelle.
 
-    Es gibt genau EINEN Speichervorgang je Lauf (siehe in_excel_uebernehmen),
-    und er ist der letzte Schritt. Nur darum darf die Meldung versprechen, dass
-    nichts veraendert wurde.
+def skill_aendern(skill: dict, e: dict) -> dict:
+    """Neue Fassung eines Skills nach einer Aenderung (das Original bleibt).
+
+    Eine Beschriftung bleibt nur, wenn ihre Adresse bleibt: sonst beschriebe
+    sie ein anderes Produkt, und das faellt niemandem auf, weil im Knopf nur
+    die Beschriftung steht. Verschiebt die Aenderung nur die Reihenfolge,
+    wandert die Beschriftung mit ihrer Adresse mit.
     """
-    zwischendatei = pfad.with_name(pfad.name + ".neu")
+    neu = dict(skill)
+    for feld, schluessel in FELDER_AENDERUNG:
+        neu[feld] = e.get(schluessel, "")
+    beschriftung = {l["url"]: l["text"] for l in skill.get("links", []) if l.get("url")}
+    neu["links"] = [{"url": u, "text": beschriftung.get(u, "")} for u in e["links"]]
+    return neu
+
+
+def skill_anlegen(e: dict) -> dict:
+    skill = {feld: e.get(schluessel, "") for feld, schluessel in FELDER_NEU}
+    skill["ergaenzt"] = ""
+    skill["links"] = [{"url": u, "text": ""} for u in e["links"]]
+    return skill
+
+
+def in_daten_uebernehmen(ordner: Path, aenderungen: list, neue: list) -> int:
+    """Traegt Aenderungen und neue Skills in daten/skills/ ein.
+
+    Erst wird ALLES im Speicher berechnet und zugeordnet; scheitert dabei
+    etwas (Skill nicht gefunden, mehrdeutig, Daten unlesbar), ist noch keine
+    Datei angefasst. Geschrieben wird erst danach, in einem Zug ueber
+    daten.dateien_schreiben: misslingt dort das Schreiben einer Datei, bleiben
+    auch alle anderen unveraendert. Bei jedem Abbruch also: nichts geschrieben,
+    der Lauf laesst sich gefahrlos wiederholen.
+
+    Erst die Aenderungen, dann die neuen Skills: eine Aenderung darf sich nie
+    auf einen Skill beziehen, den derselbe Lauf erst angelegt hat.
+
+    Liefert die Anzahl der geschriebenen Skills.
+    """
+    if not aenderungen and not neue:
+        return 0
     try:
-        wb.save(zwischendatei)
-        # Zwischen „geschrieben" und „steht auf der Platte" liegt der
-        # Schreibpuffer des Betriebssystems. Ohne dieses Erzwingen koennte ein
-        # Stromausfall unmittelbar nach dem Umlegen eine abgeschnittene Mappe
-        # hinterlassen – und die Excel ist nicht ersetzbar.
-        with open(zwischendatei, "rb+") as datei:
-            os.fsync(datei.fileno())
-        os.replace(zwischendatei, pfad)
+        skills = daten.lade_skills(ordner)
+    except daten.DatenFehler as fehler:
+        raise SystemExit(
+            "❌ Die Daten lassen sich nicht lesen:\n\n"
+            + "\n".join(f"   • {m}" for m in fehler.messages)
+            + "\n\n   Bitte zuerst korrigieren (build.bat zeigt dieselben Meldungen)\n"
+            "   und vorschlaege.bat noch einmal starten.\n\n"
+            "   Es wurde nichts veraendert – die Vorschlaege bleiben freigegeben."
+        )
+
+    ordner_skills = ordner / daten.SKILLS_ORDNER
+    inhalte = {}
+    for eintrag in aenderungen:
+        e = bereinigt(eintrag)
+        skill_id = finde_skill(skills, e)
+        inhalte[ordner_skills / f"{skill_id}.yaml"] = daten.skill_als_yaml(
+            skill_aendern(skills[skill_id], e)
+        )
+
+    vergeben = set(skills)
+    for eintrag in neue:
+        e = bereinigt(eintrag)
+        skill_id = daten.neue_id(e["titel"], vergeben)
+        vergeben.add(skill_id)
+        inhalte[ordner_skills / f"{skill_id}.yaml"] = daten.skill_als_yaml(
+            skill_anlegen(e)
+        )
+
+    try:
+        daten.dateien_schreiben(inhalte)
     except PermissionError:
         raise SystemExit(
-            f"❌ Die Datei {pfad.name} laesst sich nicht speichern.\n\n"
-            f"   Sie ist vermutlich gerade in Excel geoeffnet. Bitte schliesse\n"
-            f"   Excel und starte vorschlaege.bat noch einmal.\n\n"
+            f"❌ Eine Datei in {daten.anzeigepfad(ordner_skills)} laesst sich nicht\n"
+            f"   speichern – vermutlich ist sie gerade in einem anderen Programm\n"
+            f"   geoeffnet. Bitte schliessen und vorschlaege.bat noch einmal starten.\n\n"
             f"   Es wurde nichts veraendert – die Vorschlaege bleiben freigegeben\n"
             f"   und werden beim naechsten Lauf uebernommen."
         )
     except OSError as fehler:
         raise SystemExit(
-            f"❌ Die Datei {pfad.name} konnte nicht geschrieben werden.\n\n"
+            f"❌ Die Daten konnten nicht geschrieben werden.\n\n"
             f"   Der Computer meldet: {fehler.strerror or fehler}\n\n"
-            f"   Meist ist die Festplatte voll, oder die Datei liegt auf einem\n"
+            f"   Meist ist die Festplatte voll, oder der Ordner liegt auf einem\n"
             f"   Laufwerk (USB-Stick, Netzlaufwerk), das gerade nicht erreichbar\n"
             f"   ist. Bitte Platz schaffen bzw. das Laufwerk pruefen und\n"
             f"   vorschlaege.bat noch einmal starten.\n\n"
-            f"   Die alte Fassung von {pfad.name} ist unveraendert erhalten\n"
-            f"   geblieben – die Vorschlaege bleiben freigegeben."
-        )
-    finally:
-        # Nach dem Umlegen ist die Nachbardatei weg; nach einem Fehlschlag darf
-        # sie nicht liegen bleiben und jemanden verwirren.
-        try:
-            zwischendatei.unlink(missing_ok=True)
-        except OSError:
-            pass
-
-
-def spalten_sichern(ws, kopf: list, spalten: list) -> bool:
-    """Legt fehlende Spalten rechts an. True, wenn eine dazugekommen ist."""
-    dazugekommen = False
-    for name, _ in spalten:
-        if name not in kopf:
-            ws.cell(row=1, column=len(kopf) + 1, value=name)
-            kopf.append(name)
-            dazugekommen = True
-    return dazugekommen
-
-
-def zeile_ersetzen(ws, kopf: list, eintrag: dict):
-    """Sucht die Zeile eines bestehenden Skills und ersetzt ihre Texte.
-
-    Gefunden wird ueber Stufe + Kategorie + urspruenglicher Titel. Die Spalte
-    `Von` bleibt unangetastet – der urspruengliche Beitragende wird nie durch
-    eine Ergaenzung verdraengt; die ergaenzende Person kommt in `Ergaenzt` dazu.
-    """
-    e = bereinigt(eintrag)
-    original = sauber(eintrag.get("original"))
-    if not original:
-        # Ohne diese Sperre wuerde ein leerer Titel auf eine Zeile mit leerer
-        # Titelzelle passen und die falsche Zeile ueberschreiben. pruefe_eintrag
-        # faengt den Fall ebenfalls ab – hier steht er noch einmal, direkt vor
-        # dem Schreiben, weil die Excel nicht wiederherstellbar ist.
-        raise ZeileNichtGefunden(
-            f"ohne urspruenglichen Titel ({e['stufe']} / {e['kategorie']})"
-        )
-
-    i_stufe, i_kat, i_titel = (kopf.index(n) + 1 for n in SCHLUESSEL_SPALTEN)
-
-    def zelle(zeile, spalte):
-        wert = ws.cell(row=zeile, column=spalte).value
-        return str(wert).strip() if wert is not None else ""
-
-    treffer = [
-        r
-        for r in range(2, ws.max_row + 1)
-        if zelle(r, i_stufe) == e["stufe"]
-        and zelle(r, i_kat) == e["kategorie"]
-        and zelle(r, i_titel) == original
-    ]
-    if not treffer:
-        raise ZeileNichtGefunden(f"'{original}' in {e['stufe']} / {e['kategorie']}")
-    if len(treffer) > 1:
-        # Nicht die erste Zeile nehmen: dann wuerde womoeglich der falsche
-        # Eintrag geaendert, ohne dass es jemand merkt.
-        zeilen = ", ".join(str(r) for r in treffer)
-        raise ZeileMehrdeutig(
-            f"'{original}' in {e['stufe']} / {e['kategorie']} "
-            f"steht in den Zeilen {zeilen}"
-        )
-    # Wechselt eine Adresse, wird ihre Beschriftung falsch: sie beschriebe dann
-    # ein anderes Produkt, und das faellt niemandem auf, weil im Knopf nur die
-    # Beschriftung steht. Bleibt die Adresse gleich, bleibt sie erhalten.
-    for linkspalte, textspalte in LINK_PAARE:
-        alt = ws.cell(row=treffer[0], column=kopf.index(linkspalte) + 1).value
-        alt = str(alt).strip() if alt is not None else ""
-        if alt != e.get(linkspalte.lower(), ""):
-            ws.cell(row=treffer[0], column=kopf.index(textspalte) + 1).value = ""
-
-    for name, schluessel in SPALTEN_AENDERUNG:
-        ws.cell(row=treffer[0], column=kopf.index(name) + 1, value=e.get(schluessel, ""))
-
-
-def in_excel_uebernehmen(pfad: Path, aenderungen: list, neue: list) -> int:
-    """Traegt Aenderungen und neue Skills ins Blatt `Skills` ein.
-
-    Bewusst EIN Laden-Aendern-Speichern fuer den ganzen Lauf. Mit zwei
-    Durchgaengen koennte der zweite scheitern, nachdem der erste bereits
-    gespeichert hat: dann staende die halbe Uebernahme in der Excel, waehrend
-    alle Issues noch offen sind – und der naechste Lauf faende die schon
-    geaenderte Zeile nicht mehr wieder. So gibt es nur einen Speichervorgang,
-    der gelingt oder scheitert; bei jedem Abbruch bleibt die Datei unberuehrt.
-
-    Erst die Aenderungen, dann die neuen Zeilen: eine Aenderung darf sich nie
-    auf einen Skill beziehen, den derselbe Lauf erst angelegt hat.
-
-    Liefert die Anzahl der geschriebenen Zeilen.
-    """
-    if not aenderungen and not neue:
-        return 0
-    if not pfad.exists():
-        raise SystemExit(
-            f"❌ Die Datei {pfad.name} wurde nicht gefunden.\n\n"
-            f"   Erwartet wird sie hier:\n"
-            f"   {pfad}\n\n"
-            f"   Wurde sie verschoben oder umbenannt? Bitte zuruecklegen und\n"
-            f"   vorschlaege.bat noch einmal starten.\n\n"
             f"   Es wurde nichts veraendert – die Vorschlaege bleiben freigegeben."
         )
-    try:
-        wb = openpyxl.load_workbook(pfad)
-    except (OSError, ValueError, zipfile.BadZipFile, InvalidFileException) as fehler:
-        raise SystemExit(
-            f"❌ Die Datei {pfad.name} laesst sich nicht lesen.\n\n"
-            f"   Vermutlich ist sie beschaedigt. Oeffne sie einmal in Excel und\n"
-            f"   speichere sie neu – oder hole die letzte funktionierende Fassung\n"
-            f"   zurueck (in GitHub Desktop: Rechtsklick auf die Datei unter\n"
-            f"   'Changes' und 'Discard changes').\n\n"
-            f"   Es wurde nichts veraendert – die Vorschlaege bleiben freigegeben.\n\n"
-            f"   (Technische Meldung: {fehler})"
-        )
-    if "Skills" not in wb.sheetnames:
-        vorhanden = ", ".join(wb.sheetnames) or "keine"
-        raise SystemExit(
-            f"❌ In {pfad.name} gibt es kein Blatt namens 'Skills'.\n\n"
-            f"   Vorhandene Blaetter: {vorhanden}\n\n"
-            f"   Das Blatt wurde vermutlich umbenannt. Bitte den Namen 'Skills'\n"
-            f"   wiederherstellen und vorschlaege.bat noch einmal starten.\n\n"
-            f"   Es wurde nichts veraendert – die Vorschlaege bleiben freigegeben."
-        )
-    ws = wb["Skills"]
-    kopf = [str(c.value).strip() if c.value is not None else "" for c in ws[1]]
-
-    neue_spalte = False
-    if aenderungen:
-        fehlend = [name for name in SCHLUESSEL_SPALTEN if name not in kopf]
-        if fehlend:
-            raise SystemExit(
-                f"❌ Im Blatt 'Skills' von {pfad.name} fehlen die Spalten: "
-                f"{', '.join(fehlend)}.\n\n"
-                f"   Ohne sie laesst sich nicht finden, welche Zeile geaendert werden\n"
-                f"   soll. Bitte die Kopfzeile nicht umbenennen.\n\n"
-                f"   Es wurde nichts veraendert – die Vorschlaege bleiben freigegeben."
-            )
-        # Die Textspalten werden hier nur ANGELEGT, nicht geschrieben - siehe
-        # SPALTEN_AENDERUNG. Ohne sie liefe der Zugriff weiter unten in einen
-        # ValueError, sobald eine Mappe sie noch nicht hat.
-        neue_spalte = spalten_sichern(
-            ws, kopf, SPALTEN_AENDERUNG + [(t, t.lower()) for _, t in LINK_PAARE]
-        )
-        for eintrag in aenderungen:
-            zeile_ersetzen(ws, kopf, eintrag)
-
-    if neue:
-        neue_spalte = spalten_sichern(ws, kopf, SPALTEN) or neue_spalte
-        for eintrag in neue:
-            # bereinigt() liefert u. a. Link1..Link3 aus der Liste "links" –
-            # aufrufsicher, auch wenn main() den Eintrag schon bereinigt hat
-            # (sauber() ist idempotent, dasselbe gilt fuer die Linkverteilung).
-            e = bereinigt(eintrag)
-            zeile = [""] * len(kopf)
-            for name, schluessel in SPALTEN:
-                zeile[kopf.index(name)] = e.get(schluessel, "")
-            ws.append(zeile)
-        # Filterbereich und Stufen-Dropdown auf die neuen Zeilen ausdehnen, sonst
-        # fallen sie heraus und beim Sortieren koennen Werte verrutschen.
-        letzte = ws.max_row
-        ws.auto_filter.ref = f"A1:{get_column_letter(len(kopf))}{letzte}"
-        for pruefung in ws.data_validations.dataValidation:
-            if str(pruefung.sqref).startswith("A2:A"):
-                pruefung.sqref = f"A2:A{letzte}"
-    elif neue_spalte and ws.auto_filter.ref:
-        # Ohne neue Zeilen bleibt der Filter, wie er ist – ausser es ist eine
-        # Spalte dazugekommen, dann muss er breiter werden.
-        ws.auto_filter.ref = f"A1:{get_column_letter(len(kopf))}{ws.max_row}"
-
-    speichern(wb, pfad)
     return len(aenderungen) + len(neue)
 
 
@@ -655,13 +537,13 @@ def ablehnung_ausfuehren(nummer: int, grund: str) -> bool:
 
 
 def warne_offene_issues(nummern: list):
-    """Warnt vor Vorschlaegen, die in der Excel stehen, deren Issue aber offen ist."""
+    """Warnt vor Vorschlaegen, die in den Daten stehen, deren Issue aber offen ist."""
     if not nummern:
         return
     liste = ", ".join(f"#{n}" for n in nummern)
     print(
         f"\n⚠ ACHTUNG: {liste} konnte(n) nicht geschlossen werden.\n"
-        f"   Die Vorschlaege sind bereits in der Excel. Schliesse diese Issues\n"
+        f"   Die Vorschlaege sind bereits in den Daten. Schliesse diese Issues\n"
         f"   von Hand auf github.com/{REPO}/issues, sonst versucht der naechste\n"
         f"   Lauf sie noch einmal zu uebernehmen: ein neuer Skill stuende dann\n"
         f"   doppelt in der Liste, und eine Aenderung liesse sich nicht mehr\n"
@@ -798,8 +680,8 @@ def nachfragen(treffer: list, uebernehmen: list, bestand: dict, eingabe=input):
       ablehnungen   — Liste von (Nummer, Begruendung)
 
     Diese Funktion schreibt NICHTS auf GitHub. Sie sammelt nur. Ausgefuehrt wird
-    erst nach dem erfolgreichen Schreiben in die Excel – sonst hinterliesse ein
-    Abbruch geschlossene Issues bei ungeschriebener Mappe.
+    erst nach dem erfolgreichen Schreiben in die Daten – sonst hinterliesse ein
+    Abbruch geschlossene Issues bei ungeschriebenen Daten.
     """
     nach_nummer = {i["number"]: d for i, d in uebernehmen}
     ueberspringen, ablehnungen = [], []
@@ -885,8 +767,8 @@ def automatische_faelle_klaeren(faelle: list, eingabe=input) -> list:
 
     Diese Funktion schreibt NICHTS auf GitHub. Sie sammelt nur, genau wie
     nachfragen(). Ausgefuehrt wird erst nach dem erfolgreichen Schreiben in
-    die Excel - sonst hinterliesse ein Abbruch geschlossene Issues bei
-    ungeschriebener Mappe.
+    die Daten - sonst hinterliesse ein Abbruch geschlossene Issues bei
+    ungeschriebenen Daten.
     """
     entscheidungen = []
     if not faelle:
@@ -954,7 +836,7 @@ def main():
             uebersprungen.append(issue)
             continue
         # Erst pruefen, dann schreiben: ein Abbruch nach dem Speichern wuerde
-        # beim naechsten Lauf Dubletten erzeugen (Excel geschrieben, Issue offen).
+        # beim naechsten Lauf Dubletten erzeugen (Daten geschrieben, Issue offen).
         grund = pruefe_eintrag(daten, bestand)
         if grund:
             abgelehnt.append((issue, grund))
@@ -972,7 +854,7 @@ def main():
     #
     # `raus` und `ablehnungen` werden HIER (ausserhalb des folgenden if) auf
     # leer gesetzt, nicht erst darin: weiter unten, nach dem Schreiben in die
-    # Excel, wird `raus` gebraucht, um die automatischen Ablehnungen von den
+    # Daten, wird `raus` gebraucht, um die automatischen Ablehnungen von den
     # gerade erst beim Nachfragen beantworteten zu trennen. Ohne diese Faelle
     # gaebe es unten ein UnboundLocalError, sobald kein Schluessel hinterlegt
     # ist oder kein neuer Skill dabei ist – also im ganz gewoehnlichen Fall
@@ -1045,14 +927,14 @@ def main():
             neue = [d for _, d in uebernehmen if d.get("art") != "aenderung"]
 
     # Ein einziger Schreibvorgang fuer den ganzen Lauf: er gelingt ganz oder gar
-    # nicht. Bricht er ab, ist die Excel unveraendert und kein Issue geschlossen
-    # – der Lauf laesst sich gefahrlos wiederholen.
+    # nicht. Bricht er ab, sind die Daten unveraendert und kein Issue
+    # geschlossen – der Lauf laesst sich gefahrlos wiederholen.
     try:
-        anzahl = in_excel_uebernehmen(XLSX, aenderungen, neue)
-    except ZeileNichtGefunden as fehler:
+        anzahl = in_daten_uebernehmen(DATEN, aenderungen, neue)
+    except SkillNichtGefunden as fehler:
         raise SystemExit(
             f"❌ Eine Aenderung liess sich nicht zuordnen: {fehler}\n\n"
-            f"   Meist fehlt nur ein Zwischenschritt: Wurde {XLSX.name} von Hand\n"
+            f"   Meist fehlt nur ein Zwischenschritt: Wurden die Daten von Hand\n"
             f"   geaendert, ohne danach build.bat zu starten, sucht das Programm\n"
             f"   noch nach dem alten Titel. Dann zuerst build.bat doppelklicken\n"
             f"   und vorschlaege.bat noch einmal starten.\n\n"
@@ -1061,13 +943,13 @@ def main():
             f"   `freigegeben` wegnehmen.\n\n"
             f"   Es wurde nichts veraendert – alle Vorschlaege bleiben freigegeben."
         )
-    except ZeileMehrdeutig as fehler:
+    except SkillMehrdeutig as fehler:
         raise SystemExit(
-            f"❌ Eine Aenderung passt auf mehrere Zeilen: {fehler}\n\n"
-            f"   Derselbe Titel steht in {XLSX.name} mehrfach in derselben Stufe\n"
-            f"   und Kategorie. Welche Zeile gemeint ist, kann das Programm nicht\n"
-            f"   wissen. Bitte oeffne die Datei, entferne oder benenne die\n"
-            f"   doppelte Zeile um und starte vorschlaege.bat noch einmal.\n\n"
+            f"❌ Eine Aenderung passt auf mehrere Skills: {fehler}\n\n"
+            f"   Derselbe Titel steht mehrfach in derselben Stufe und Kategorie.\n"
+            f"   Welcher Skill gemeint ist, kann das Programm nicht wissen. Bitte\n"
+            f"   einen der Titel aendern (oder den doppelten Skill loeschen) und\n"
+            f"   vorschlaege.bat noch einmal starten.\n\n"
             f"   Es wurde nichts veraendert – alle Vorschlaege bleiben freigegeben."
         )
 
@@ -1079,16 +961,16 @@ def main():
         Abbruch nach dem Schreiben), darum nur einmal formuliert."""
         if anzahl:
             wort = "Vorschlag" if anzahl == 1 else "Vorschläge"
-            print(f"\n✅ {anzahl} {wort} in {XLSX.name} übernommen.")
+            print(f"\n✅ {anzahl} {wort} in daten/skills/ übernommen.")
 
-    # Ab hier steht die Uebernahme in der Excel. ALLES, was danach kommt und
+    # Ab hier steht die Uebernahme in den Daten. ALLES, was danach kommt und
     # abbrechen kann, gehoert in diesen einen try-Block: das Schliessen, die
     # Ablehnungen und die Rueckfrage zu den automatisch aussortierten Faellen
     # (die ein interaktives input() enthaelt – Strg+C ist dort jederzeit
     # moeglich, und die Begruendungs-Rueckfrage bringt es dem Menschen sogar
     # ausdruecklich bei). Schlaegt hier irgendetwas durch, muessen Erfolgszeile
     # und Warnung trotzdem erscheinen: sonst endet der Lauf im rohen Traceback,
-    # niemand erfaehrt, dass die Mappe bereits geschrieben ist und Issues offen
+    # niemand erfaehrt, dass die Daten bereits geschrieben sind und Issues offen
     # sind – und der naechste Lauf traegt dieselben Skills ein zweites Mal ein.
     # Bewusst EIN gemeinsamer Block statt zweier gleichlautender Wachposten:
     # ein zweiter waere eine Kopie, die beim naechsten Umbau auseinanderlaeuft.
@@ -1103,9 +985,9 @@ def main():
                 nicht_geschlossen.append(issue["number"])
 
         # Ab hier weitere GitHub-Schreibvorgaenge – wie das Schliessen oben
-        # duerfen auch sie erst NACH dem erfolgreichen Schreiben in die Excel
+        # duerfen auch sie erst NACH dem erfolgreichen Schreiben in die Daten
         # passieren. Ein einzelner Fehlschlag bricht den Lauf nicht ab: die
-        # Uebernahme steht schon in der Mappe, ein Absturz hinterliesse nur
+        # Uebernahme steht schon in den Daten, ein Absturz hinterliesse nur
         # einen halben Zustand auf GitHub, den niemand einordnen koennte.
         # Stattdessen wird gemeldet, was von Hand nachzuholen ist – genau wie
         # beim Schliessen oben.
@@ -1182,9 +1064,9 @@ def main():
             f"   Taugt ein Vorschlag nichts, gib ihm das Label `abgelehnt` mit\n"
             f"   einer kurzen Begruendung als Kommentar und schliesse ihn. Soll er\n"
             f"   doch hinein: Meist genuegt es, den oben genannten Punkt zu beheben\n"
-            f"   (z. B. die Kategorie in der Excel wieder anlegen) und\n"
+            f"   (z. B. die Kategorie in daten/stufen.yaml anlegen) und\n"
             f"   vorschlaege.bat noch einmal zu starten – bei einer wegen einer\n"
-            f"   moeglichen Dublette uebersprungenen Zeile genuegt es, beim\n"
+            f"   moeglichen Dublette uebersprungenen Vorschlag genuegt es, beim\n"
             f"   naechsten Lauf einfach anders zu antworten. Das Label\n"
             f"   `freigegeben` kann in jedem Fall stehen bleiben."
         )
@@ -1196,7 +1078,7 @@ def main():
             print(
                 "\n⚠ ACHTUNG: Der Neubau der Skillsliste ist gescheitert.\n"
                 "   Was zu korrigieren ist, steht in der Meldung weiter oben.\n"
-                f"   Die Vorschlaege stehen bereits in {XLSX.name} – nach der\n"
+                "   Die Vorschlaege stehen bereits in daten/skills/ – nach der\n"
                 "   Korrektur genuegt ein Doppelklick auf build.bat, ein erneuter\n"
                 "   Lauf von vorschlaege.bat ist nicht noetig."
             )

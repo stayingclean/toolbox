@@ -13,6 +13,8 @@ Deploy über GitHub Actions (`.github/workflows/deploy.yml`) — veröffentlicht
 - **Quelle bleibt im Wurzelverzeichnis**, das **Ergebnis** liegt in `docs/`.
 - `docs/index.html` = Startseite (`/toolbox/`) = Übersicht (Hub, verlinkt alle Seiten).
 - `docs/skillsliste.html` = die generierte Skillsliste.
+- `daten/` = Quelle der Skillsliste (YAML, ein Skill pro Datei; Abschnitt
+  «Skillsliste pflegen»).
 - `docs/budgetvorlage.html` = eigenständige Budget-Seite (neutrale Vorlage).
 - `docs/flyer-editor.html` = Flyer-Editor (self-contained, Bilder eingebettet).
 - `docs/skill-vorschlagen.html` = Formular zum Einreichen neuer Skills (generiert).
@@ -397,19 +399,45 @@ einführen.
 
 `docs/skillsliste.html` wird **generiert** — nicht direkt bearbeiten.
 
-1. Inhalte in **`skills_daten.xlsx`** ändern (Blätter `Skills`, `Stufen`, `Kategorien`).
-   Das Blatt `Skills` hat vierzehn Spalten; `Von` und `Ergaenzt` nennen die beiden
-   Beitragenden und dürfen leer bleiben. `build.py` liest sie **tolerant** —
-   fehlen die Spalten ganz, baut eine ältere Mappe weiter (`optional_header`).
+1. Inhalte in **`daten/`** ändern (umgestellt von Excel am 2026-12-16,
+   Hintergrund: `specs/2026-12-16-skills-datenhaltung-design.md`):
 
-   Drei weitere Spalten `Link1`, `Link2`, `Link3` nehmen **Bezugsquellen** auf —
-   reine `https`-Adressen, jede darf leer bleiben, Lücken werden beim Bauen
-   zusammengeschoben. Im Detail-Dialog werden daraus Knöpfe; ohne Link erscheint
-   der Bereich gar nicht.
+   - `daten/stufen.yaml` — die drei Stufen samt ihren Kategorien (Reihenfolge
+     der Liste = Reihenfolge der Tabs)
+   - `daten/skills/<id>.yaml` — **ein Skill pro Datei**
 
-   Neben jeder Link-Spalte steht eine **`Text*`-Spalte** mit der Beschriftung des
-   Knopfes (höchstens 30 Zeichen, ohne `http`). Bleibt sie leer, zeigt der Knopf
-   den Hostnamen. Die Spaltenzahl im Blatt `Skills` ist damit **vierzehn**.
+   **Der Dateiname ist die ID des Skills.** Er wird beim Anlegen einmal aus
+   dem Titel gebildet (`daten.neue_id`, bei Kollision `-2`, `-3` …) und **nie
+   mehr geändert**, auch wenn der Titel sich ändert. In der Datei steht die ID
+   bewusst nicht — zwei Stellen liefen sonst auseinander. Die vier Skills mit
+   doppeltem Titel tragen die Stufe im Namen (`atemuebungen-mittel`,
+   `meditation-hoch` …). Heute dient die ID nur der Ablage; Formular, Worker
+   und Übernahme arbeiten noch mit Stufe + Kategorie + Titel (Phase 2 der Spec).
+
+   **Lesen und Schreiben der Dateien liegt allein in `daten.py`** — dort steht
+   auch, welche Felder es gibt (`SKILL_FELDER`, `LINK_FELDER`, `STUFE_FELDER`,
+   `KATEGORIE_FELDER`). `build.py` prüft die **Inhalte** (Stufe gültig,
+   Kategorie vorhanden, Links), `daten.py` den **Aufbau**:
+
+   - Ein unbekanntes Feld bricht ab (`beschriebung:` fiele sonst als leeres
+     Feld nicht auf).
+   - Ein Wert, der kein Text ist, bricht ab. YAML liest `no`, `true`, `42` oder
+     ein Datum ohne Anführungszeichen nicht als Text; still umzuwandeln machte
+     aus «No» ein «False».
+   - Meldungen nennen die Datei (und bei YAML-Fehlern die Zeile) und werden über
+     alle Dateien gesammelt, nicht beim ersten Fehler abgebrochen.
+   - Leere Felder fehlen in der Datei; beim Lesen sind sie `""` (bzw. `[]`).
+   - Geschrieben wird ohne Zeilenumbruch im Feld (`width=10**6`) — eine Zeile
+     je Feld, saubere Diffs. Mehrzeiliger Text wird als Block (`|`) geschrieben.
+
+   `von` und `ergaenzt` nennen die beiden Beitragenden und dürfen fehlen.
+
+   Unter `links:` stehen **Bezugsquellen** (`- url: …`, optional `text: …`) —
+   reine `https`-Adressen, höchstens drei. Im Detail-Dialog werden daraus
+   Knöpfe; ohne Link erscheint der Bereich gar nicht.
+
+   `text` ist die Beschriftung des Knopfes (höchstens 30 Zeichen, ohne
+   `http`). Fehlt sie, zeigt der Knopf den Hostnamen.
 
    **Die Beschriftung pflegt nur die Betreuung.** Das Formular sendet ausschliesslich
    Adressen — ohne Domain im Knopftext fiele eine irreführende Beschriftung kaum auf.
@@ -436,27 +464,15 @@ einführen.
    Pluszeichen und findet nichts. **Skills King immer ohne `www.`** schreiben,
    `www.skills-king.ch` leitet sonst um.
 
-   **Wechselt bei einer Übernahme die Adresse, wird ihre Beschriftung geleert**
-   (`tools/vorschlaege_holen.py`, `zeile_ersetzen`). Sonst beschriebe sie ein anderes
-   Produkt, und das sähe niemand. Die Text-Spalten fehlen bewusst in
-   `SPALTEN_AENDERUNG`: die Liste schreibt bei jeder Übernahme jede ihrer Spalten
-   neu — stünden `Text1`–`Text3` dort, würde jede Übernahme die Beschriftung mit
-   `""` überschreiben, und das Leeren weiter oben wäre toter Code.
-
-   **Spalten von Hand in die Mappe einfügen: `insert_cols()` allein genügt nicht.**
-   openpyxl verschiebt dabei nur die Zellwerte, nicht die an Koordinaten
-   gebundenen Zusatzangaben — Hyperlinks, verbundene Zellen, Gültigkeitsregeln,
-   benannte Bereiche. Beim Anlegen von `Text1`–`Text3` blieben so alte
-   Hyperlink-Ziele auf den neuen, sichtbar leeren Zellen liegen und tauchten beim
-   nächsten Laden im Normalmodus als Werte wieder auf — genau der Modus, den
-   `tools/vorschlaege_holen.py` verwendet. Im `read_only`-Modus war nichts davon
-   zu sehen. Wer die Mappe wieder umbaut: Hyperlinks nach dem Einfügen entfernen,
-   Filterbereich und Dropdown neu setzen, und **in beiden Lademodi gegenprüfen** —
-   stimmen sie nicht überein, ist etwas liegengeblieben.
+   **Bei einer Übernahme bleibt eine Beschriftung nur, wenn ihre Adresse
+   bleibt** (`tools/vorschlaege_holen.py`, `skill_aendern`). Sonst beschriebe
+   sie ein anderes Produkt, und das sähe niemand. Zugeordnet wird über die
+   **Adresse**, nicht die Position: sortiert eine Änderung die Links nur um,
+   wandert die Beschriftung mit.
 
    **Die URL-Regeln stehen an zwei Stellen:**
 
-   - `build.py` → `pruefe_link`, `VERKUERZER`, `LINK_MAX_LAENGE`, `LINK_SPALTEN`.
+   - `build.py` → `pruefe_link`, `VERKUERZER`, `LINK_MAX_LAENGE`, `MAX_LINKS`.
      `tools/vorschlaege_holen.py` **importiert** sie von dort — bewusst keine
      Kopie, anders als bei `GRENZEN` (das sind vier Zeilen Daten, dies ist Logik).
    - `worker/validate.js` → `pruefeLinks`, `VERKUERZER`, `LINK_MAX_LAENGE`,
@@ -464,7 +480,7 @@ einführen.
 
    Die JavaScript-Fassung hält **niemand** mit der Python-Seite zusammen — wird
    sie beim Ändern vergessen, lässt der Worker etwas durch, das `pruefe_link`
-   später ablehnt. **In der Excel landet dabei nichts:**
+   später ablehnt. **In den Daten landet dabei nichts:**
    `tools/vorschlaege_holen.py` prüft vor dem Schreiben, der Vorschlag wird
    aussortiert und das Issue bleibt offen — bei jedem Lauf aufs Neue, bis
    jemand eingreift. Damit das nicht als gewöhnliche Ablehnung untergeht,
@@ -478,17 +494,15 @@ einführen.
    **Die Höchstzahl drei steht an vier Stellen**, wie schon bei den Stufen-Namen
    oben:
 
-   - `build.py` → `LINK_SPALTEN` (drei Einträge)
+   - `build.py` → `MAX_LINKS`
    - `worker/validate.js` → `MAX_LINKS`
    - `template-vorschlag.html` → `var MAX_LINKS = 3;`
    - der sichtbare Hinweis „(freiwillig, höchstens 3)" in derselben Datei
 
    Auch hier gibt es keine Sperre, die ein Auseinanderlaufen meldet.
 2. **`build.bat`** doppelklicken (bzw. `uv run build.py`) → erzeugt `docs/skillsliste.html`
-   aus `template.html` + Excel.
+   aus `template.html` + `daten/`.
 3. Das Layout/Design steckt in `template.html` (nur die Datenzeile ist ein Platzhalter).
-4. `tools/seed_excel.py` erzeugt die Excel reproduzierbar neu aus `docs/skillsliste.html`
-   (nur Erst-Einrichtung/Reset).
 
 ### Symbole der Händler
 
@@ -513,7 +527,7 @@ Im Ordner liegen ausserdem `denner.ch`, `aldi-suisse.ch`, `lidl.ch` und
 `galaxus.ch` — diese Händler werden seit dem Umbau der Bezugsquellen nicht mehr
 verlinkt (siehe „Welche Händler verlinkt werden" weiter oben). Die Dateien stören
 nicht: `build.py` bettet nur ein, was
-in der Excel wirklich vorkommt. `lidl.ch.png` wurde aus `assets/favicons/lidl.svg`
+in den Daten wirklich vorkommt. `lidl.ch.png` wurde aus `assets/favicons/lidl.svg`
 gerendert, weil `lidl.ch` den automatischen Abruf blockiert.
 
 **Aus einem SVG wird ein Symbol so:** gross rendern, dann auf 32 × 32 herunter-
@@ -530,30 +544,30 @@ nicht an. **Der Dateiname muss der Hostname sein** (`lidl.ch.png`, nicht
 `lidl.png`) — sonst schaut der Build unter einem Namen nach, den es nicht gibt,
 und das fällt niemandem auf.
 
-**Die Zeilenfolge in der Excel bestimmt die Anzeige NICHT (mehr):** `build.py`
+**Die Reihenfolge der Dateien bestimmt die Anzeige NICHT:** `build.py`
 sortiert die Skills innerhalb jeder Kategorie alphabetisch nach Titel
 (`sortier_schluessel`, Umlaute nach DIN 5007-1 — sonst stünde „Duftöle" hinter
 „Duftzone"). Zweite Sortierstufe ist der unveränderte Titel, damit das Ergebnis
-nicht von der Zeilenfolge abhängt. Die Reihenfolge der **Kategorien** kommt
-weiterhin aus dem Blatt `Kategorien`, die der **Stufen** aus `STUFE_ORDER`.
-Hintergrund: Ein gespeichertes Sortieren in Excel veränderte sonst die Website,
-und übernommene Vorschläge landeten am Ende ihrer Kategorie.
+nicht von den Dateinamen abhängt. Die Reihenfolge der **Kategorien** kommt
+aus `daten/stufen.yaml`, die der **Stufen** aus `STUFE_ORDER`.
+Hintergrund (noch aus der Excel-Zeit): Ein gespeichertes Sortieren in Excel
+veränderte die Website, und übernommene Vorschläge landeten am Ende ihrer
+Kategorie.
 
 Details für Nicht-Techniker: `ANLEITUNG.md`.
 
 **Die Stufen-Namen `Hoch`, `Mittel`, `Tief` sind hart verdrahtet** und stehen an
-sechs Stellen, die alle gleich lauten müssen:
+vier Stellen im Code, die alle gleich lauten müssen (dazu im Feld `stufe` der
+Daten selbst):
 
 - `build.py` → `STUFE_KEY` (Anzeigename → interner Schlüssel `hoch`/`mittel`/`tief`)
 - `worker/validate.js` → `STUFEN`
 - `tools/vorschlaege_holen.py` → `STUFEN`
-- `tools/seed_excel.py` → `STUFE_DISPLAY`
 - `template-vorschlag.html` → `var STUFEN = [["hoch","Hoch"], …]`
-- die Dropdown-Prüfung in `skills_daten.xlsx` selbst — feste Formel
-  `"Hoch,Mittel,Tief"` (gesetzt in `tools/seed_excel.py`, `add_stufe_dropdown`)
 
-Nur `build.py` prüft die Namen und bricht mit einer Meldung ab („erlaubt sind nur
-Hoch, Mittel oder Tief"). Die anderen fünf Stellen haben **keine** solche Sperre:
+Nur `build.py` prüft die Namen (in `daten/stufen.yaml` und in jedem Skill) und
+bricht mit einer Meldung ab („erlaubt sind nur Hoch, Mittel oder Tief"). Die
+anderen drei Stellen haben **keine** solche Sperre:
 Wird eine davon vergessen, laufen Formular, Worker und Übernahme-Skript
 auseinander, ohne dass irgendetwas fehlschlägt.
 
@@ -566,13 +580,13 @@ Der Weg: Formular → Cloudflare Worker (`worker/`) → Issue in
 Das Formular hat **zwei Reiter**: „Neuer Skill" und „Bestehenden ergänzen". Eine
 Ergänzung ändert Emoji, Titel, Beschreibung und Tipp eines vorhandenen Skills;
 **Stufe und Kategorie bleiben**, weil sie zusammen mit dem ursprünglichen Titel
-den Schlüssel bilden, über den `vorschlaege.bat` die Zeile in der Excel
-wiederfindet. Der Issue-Titel beginnt dann mit
+den Schlüssel bilden, über den `vorschlaege.bat` den Skill in `daten/skills/`
+wiederfindet (Phase 2 der Spec stellt das auf die ID um). Der Issue-Titel beginnt dann mit
 `[Änderung]`, der Rumpf zeigt „Bisher" und „Neu" nebeneinander
 (`worker/index.js`, `issueRumpfAenderung`).
 
-Beide Beitragenden werden genannt: die Spalte `Von` bleibt beim ursprünglichen
-Vorschlag stehen, die Spalte `Ergaenzt` nennt die ergänzende Person. Der
+Beide Beitragenden werden genannt: das Feld `von` bleibt beim ursprünglichen
+Vorschlag stehen, das Feld `ergaenzt` nennt die ergänzende Person. Der
 Detail-Dialog der Skillsliste setzt daraus „Vorgeschlagen von A · Ergänzt von B"
 zusammen (`template.html`, `openModal`). Im JSON-Block des Issues heisst das
 Namensfeld bei einer Änderung `erg` statt `von`; im Formular ist es dasselbe
@@ -583,33 +597,42 @@ Eingabefeld.
 1. Im Vorschlags-Repo das Issue anschauen und Label `freigegeben` setzen
    (oder `abgelehnt` mit einer kurzen Begründung als Kommentar).
 2. **`vorschlaege.bat`** doppelklicken → übernimmt alle freigegebenen Vorschläge
-   in `skills_daten.xlsx`, schliesst die Issues und baut die Skillsliste neu.
-   Änderungen ersetzen eine bestehende Zeile, neue Skills werden angehängt.
+   nach `daten/skills/`, schliesst die Issues und baut die Skillsliste neu.
+   Änderungen ersetzen den Inhalt der bestehenden Datei (der Dateiname bleibt),
+   neue Skills bekommen eine neue Datei.
 3. Ergebnis anschauen, dann committen und pushen. **Nichts geht ohne Push online.**
 
-**Die Reihenfolge im Übernahme-Skript ist Absicht — nicht „aufräumen":** Der
-ganze Lauf schreibt in **einem** Durchgang (laden → ändern → **einmal**
-speichern). Darin werden erst die Änderungen eingearbeitet, dann die neuen
-Skills angehängt, und erst ganz am Ende wird gespeichert. Eine Änderung, die
-sich nicht zuordnen lässt, bricht ab, **bevor** irgendetwas gespeichert ist.
-Zwei getrennte Speichervorgänge hatten den Fehlerfall, dass der zweite
-scheitert, nachdem der erste geschrieben hat: halb übernommene Mappe bei noch
-offenen Issues — beim nächsten Lauf kämen die neuen Zeilen ein zweites Mal.
-Zwei Abbruchgründe gibt es: Der zu ändernde Skill steht nicht mehr unter diesem
-Titel in der Excel, oder derselbe Titel kommt in derselben Stufe und Kategorie
-mehrfach vor (es wird bewusst nicht geraten).
+**Die Reihenfolge im Übernahme-Skript ist Absicht — nicht „aufräumen":**
+`in_daten_uebernehmen` berechnet **alle** neuen Dateiinhalte im Speicher
+(erst die Änderungen, dann die neuen Skills) und schreibt sie danach in
+**einem** Aufruf von `daten.dateien_schreiben`. Eine Änderung, die sich nicht
+zuordnen lässt, bricht ab, **bevor** irgendetwas geschrieben ist. Mehrere
+Schreibvorgänge hätten den Fehlerfall, dass einer scheitert, nachdem andere
+geschrieben haben: halb übernommene Daten bei noch offenen Issues — beim
+nächsten Lauf kämen die neuen Skills ein zweites Mal
+(`test_uebernahme_schreibt_alles_in_einem_zug`). Zwei Abbruchgründe gibt es:
+Der zu ändernde Skill steht nicht mehr unter diesem Titel in den Daten, oder
+derselbe Titel kommt in derselben Stufe und Kategorie mehrfach vor (es wird
+bewusst nicht geraten).
+
+`dateien_schreiben` legt zuerst **alle** Dateien als `<name>.neu` daneben an
+(jede mit `fsync`); scheitert eine, werden die `.neu` entfernt und nichts ist
+verändert. Erst danach werden alle umgelegt (`os.replace`). **Nicht mehr ganz
+atomar** ist dieses Umlegen mehrerer Dateien — anders als früher das eine
+Speichern der Mappe. Ein Abbruch genau dazwischen ist sehr unwahrscheinlich;
+`ANLEITUNG.md` sagt, was dann zu tun ist. `*.neu` steht in `.gitignore`.
 
 Zugesicherte Eigenschaft, die jeder Umbau erhalten muss: **Bricht der Lauf ab,
-ist nichts in die Excel geschrieben und kein Issue geschlossen** — der Lauf
+ist nichts in die Daten geschrieben und kein Issue geschlossen** — der Lauf
 lässt sich gefahrlos wiederholen. Genau darauf verweist `ANLEITUNG.md`.
 
 **Ihr Gegenstück gilt für alles NACH dem Schreiben:** Sobald
-`in_excel_uebernehmen` durch ist, liegt jeder weitere Schritt (Schliessen,
+`in_daten_uebernehmen` durch ist, liegt jeder weitere Schritt (Schliessen,
 Ablehnen, die Rückfrage zu den aussortierten Vorschlägen) in **einem**
 gemeinsamen `try … except BaseException` in `main()`. Bricht dort etwas ab —
 auch ein Strg+C an einer der Rückfragen —, erscheinen erst die Erfolgszeile und
 `warne_offene_issues`, dann erst fliegt der Fehler weiter. Ohne diesen
-Wachposten endete der Lauf im rohen Traceback: die Mappe geschrieben, Issues
+Wachposten endete der Lauf im rohen Traceback: die Daten geschrieben, Issues
 offen, und der nächste Lauf trüge dieselben Skills ein zweites Mal ein. Neue
 Schritte gehören deshalb **in** diesen Block, nicht dahinter.
 
@@ -647,7 +670,7 @@ Zwei Eigenschaften, die jeder Umbau erhalten muss:
    von `Exception` und durchschlägt die Absicherung darum absichtlich). Das
    ist kein Ausfall der Schnittstelle, sondern ein Aufbaufehler, den jemand
    beheben muss — ohne Anweisungstext läge nur Raten nahe. Auch dann ist
-   nichts in die Excel geschrieben und kein Issue geschlossen.
+   nichts in die Daten geschrieben und kein Issue geschlossen.
 2. **Liegt eine `.env` im Ordner, die `.gitignore` nicht abdeckt, hält das
    Programm an.** Das Skript schlägt am Ende `git add -A` vor; ohne diese
    Sperre wäre der Schlüssel mit einem Befehl öffentlich.
@@ -669,7 +692,7 @@ danach suchte, fände ihn oft nicht.
 GitHub — sie sammelt nur Entscheidungen (übernehmen/überspringen/ablehnen samt
 Begründung). Kommentieren, Labeln und Schliessen (`issue_ablehnen`,
 `issue_kommentieren`) passieren in `main()` erst **nach** dem erfolgreichen
-`in_excel_uebernehmen`. Wer das umstellt, bricht „bei Abbruch ist nichts
+`in_daten_uebernehmen`. Wer das umstellt, bricht „bei Abbruch ist nichts
 geschrieben und kein Issue verändert" — diese Zusicherung wurde in diesem
 Projekt bereits mehrfach gebrochen und wieder repariert, zuletzt mit einem Test,
 der genau diese Reihenfolge festnagelt.
@@ -687,7 +710,7 @@ Dass eine unklare Eingabe wie `w` wirkt und nicht wie `a`, ist Absicht: Ein
 Vertipper darf niemals das Issue einer fremden Person schliessen.
 
 Die Funktion **schreibt nichts** — sie sammelt `(Nummer, Aktion, Text)`.
-Ausgeführt wird erst nach dem erfolgreichen `in_excel_uebernehmen`, wie bei
+Ausgeführt wird erst nach dem erfolgreichen `in_daten_uebernehmen`, wie bei
 `nachfragen()`. Sie lässt dabei genau die Issue-Nummern aus, die schon bei der
 Duplikat-Rückfrage übersprungen wurden (`raus`), sonst würde derselbe Fall
 zweimal gefragt. Wer per `a` geschlossen wurde, landet in

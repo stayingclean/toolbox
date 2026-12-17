@@ -1,18 +1,15 @@
 import json
-import os
-import stat
 import subprocess
 import sys
 import types
 from pathlib import Path
 
-import openpyxl
 import pytest
-from openpyxl.worksheet.datavalidation import DataValidation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
-import vorschlaege_holen as vh
+import daten  # noqa: E402
+import vorschlaege_holen as vh  # noqa: E402
 
 BEISPIEL = {
     "art": "neu",
@@ -57,44 +54,6 @@ def test_parse_body_lehnt_zwei_bloecke_ab():
         "<!-- vorschlag\n" + json.dumps(BEISPIEL, ensure_ascii=False) + "\n-->\n"
     )
     assert vh.parse_body(body) is None
-
-
-def test_anhaengen_schreibt_in_die_richtigen_spalten(tmp_path):
-    # Kopfzeile bewusst in anderer Reihenfolge als die interne SPALTEN-Liste,
-    # damit eine Rueckkehr zu positionsbasiertem Schreiben auffliegt.
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(["Titel", "Stufe", "Von", "Kategorie", "Beschreibung", "Emoji", "Tipp"])
-    ws.append(["Vorhanden", "Hoch", "", "Ablenkung", "Alte Zeile", "🌶️", ""])
-    wb.save(pfad)
-
-    anzahl = vh.in_excel_uebernehmen(pfad, [], [BEISPIEL])
-
-    assert anzahl == 1
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    assert ws2.max_row == 3
-    kopf = [c.value for c in ws2[1]]
-    zeile = dict(zip(kopf, [c.value for c in ws2[3]]))
-    # BEISPIEL traegt keine "links" - die neu angelegten Link- und Text-Spalten
-    # bleiben leer und kommen als None zurueck (openpyxl schreibt eine leere
-    # Zelle nie als "" zurueck, siehe Kommentar bei test_neue_zeile_traegt_die_links).
-    assert zeile == {
-        "Titel": "Musik hören",
-        "Stufe": "Hoch",
-        "Von": "Max",
-        "Kategorie": "Ablenkung",
-        "Beschreibung": "Ein Lied auflegen.",
-        "Emoji": "🎧",
-        "Tipp": "Kopfhörer bereitlegen",
-        "Link1": None,
-        "Link2": None,
-        "Link3": None,
-        "Text1": None,
-        "Text2": None,
-        "Text3": None,
-    }
 
 
 BESTAND = {
@@ -192,57 +151,23 @@ def test_hat_label_bei_fehlendem_labelschluessel():
     assert vh.hat_label(issue, "freigegeben") is False
 
 
-def test_anhaengen_meldet_verstaendlich_wenn_datei_gesperrt(tmp_path):
-    # Simuliert eine in Excel geoeffnete Datei: schreibgeschuetzt gesetzt,
-    # damit wb.save() ein PermissionError wirft, genau wie beim echten Sperren.
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(["Stufe", "Kategorie", "Emoji", "Titel", "Beschreibung", "Tipp", "Von"])
-    wb.save(pfad)
-
-    os.chmod(pfad, stat.S_IREAD)
-    try:
-        with pytest.raises(SystemExit) as ausnahme:
-            vh.in_excel_uebernehmen(pfad, [], [BEISPIEL])
-        meldung = str(ausnahme.value)
-        assert "laesst sich nicht speichern" in meldung
-        assert "Excel" in meldung
-        assert "nichts veraendert" in meldung
-    finally:
-        os.chmod(pfad, stat.S_IWRITE | stat.S_IREAD)
-
-
-def test_anhaengen_legt_fehlende_von_spalte_an(tmp_path):
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(["Stufe", "Kategorie", "Emoji", "Titel", "Beschreibung", "Tipp"])
-    wb.save(pfad)
-
-    vh.in_excel_uebernehmen(pfad, [], [BEISPIEL])
-
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    assert [c.value for c in ws2[1]][6] == "Von"
-    assert [c.value for c in ws2[2]][6] == "Max"
-
-
 def test_bereinigt_entfernt_randweissraum_der_die_pruefung_besteht():
     # Genau der gemeldete Fall: 60 Zeichen plus zwei Leerzeichen bestehen die
     # Pruefung (die auf der getrimmten Fassung prueft), duerfen aber nicht mit
-    # 62 Zeichen in der Excel landen.
+    # 62 Zeichen in den Daten landen.
     eintrag = {**BEISPIEL, "titel": "x" * 60 + "  "}
     assert vh.pruefe_eintrag(eintrag, BESTAND) is None
     assert vh.bereinigt(eintrag)["titel"] == "x" * 60
 
 
-def test_bereinigt_trimmt_alle_excel_spalten():
-    eintrag = {**BEISPIEL, "beschreibung": "  Ein Lied auflegen.  ", "von": " Max "}
+def test_bereinigt_trimmt_alle_felder():
+    eintrag = {**BEISPIEL, "beschreibung": "  Ein Lied auflegen.  ", "von": " Max ",
+               "links": [" https://a.ch/x ", "", "https://a.ch/x"]}
     ergebnis = vh.bereinigt(eintrag)
     assert ergebnis["beschreibung"] == "Ein Lied auflegen."
     assert ergebnis["von"] == "Max"
+    assert ergebnis["links"] == ["https://a.ch/x"]
+    assert vh.bereinigt(ergebnis) == ergebnis, "zweimal bereinigt = einmal"
 
 
 def freigegebenes_issue(nummer: int, daten: dict = BEISPIEL) -> dict:
@@ -265,8 +190,8 @@ def test_main_laesst_unerwartete_fehler_beim_schliessen_durchschlagen(monkeypatc
     monkeypatch.setattr(vh, "hole_issues", lambda: [freigegebenes_issue(1)])
     monkeypatch.setattr(vh, "lade_datenstand", lambda: BESTAND)
     # main() schreibt ueber genau eine Funktion – sie muss hier stillgelegt
-    # werden, sonst liefe der Test in die echte skills_daten.xlsx.
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: 0)
+    # werden, sonst schriebe der Test in das echte daten/skills/.
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: 0)
 
     def schlaegt_unerwartet_fehl(nummer):
         raise RuntimeError("Programmierfehler")
@@ -285,7 +210,7 @@ def test_main_faengt_calledprocesserror_ab_und_zeigt_keine_widerspruechliche_erf
     # 0 zurueckgeben, um in diesem Test den Skillsliste-Neubau (subprocess) nicht
     # auszuloesen – der Fokus liegt hier auf dem Schliessen-Fehler und der
     # Erfolgszeile, nicht auf build.py.
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: 0)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: 0)
 
     def schlaegt_wie_gh_fehl(nummer):
         raise subprocess.CalledProcessError(1, ["gh"])
@@ -306,7 +231,7 @@ def test_main_gibt_keine_erfolgszeile_bei_null_uebernahmen_aus(monkeypatch, caps
     abgelehntes_issue = freigegebenes_issue(1, {**BEISPIEL, "kategorie": "Erfunden"})
     monkeypatch.setattr(vh, "hole_issues", lambda: [abgelehntes_issue])
     monkeypatch.setattr(vh, "lade_datenstand", lambda: BESTAND)
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: 0)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: 0)
     # Ohne diese Attrappe wuerde main() fuer den automatisch abgelehnten
     # Vorschlag echtes input() aufrufen – hier nicht das Testziel.
     monkeypatch.setattr(vh, "automatische_faelle_klaeren", lambda faelle: [])
@@ -329,7 +254,7 @@ def test_main_verwendet_einzahl_und_mehrzahl_korrekt(monkeypatch, capsys):
 
     monkeypatch.setattr(vh, "hole_issues", lambda: [freigegebenes_issue(1)])
     monkeypatch.setattr(
-        vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: len(aenderungen) + len(neue)
+        vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: len(aenderungen) + len(neue)
     )
     vh.main()
     einzahl = capsys.readouterr().out
@@ -366,20 +291,42 @@ DATEN_MIT_SKILL = {
     "tief": {"kategorien": []},
 }
 
-KOPF = ["Stufe", "Kategorie", "Emoji", "Titel", "Beschreibung", "Tipp", "Von", "Ergaenzt"]
+MUSIK = {
+    "stufe": "Hoch", "kategorie": "Ablenkung", "emoji": "🎧",
+    "titel": "Musik hören", "beschreibung": "Ein Lied auflegen.", "von": "Max",
+}
+ATMEN = {
+    "stufe": "Tief", "kategorie": "Ruhe", "emoji": "🌊",
+    "titel": "Atmen", "beschreibung": "Ruhig atmen.",
+}
 
 
-def mappe_mit_skill(tmp_path):
-    """Eine Excel mit genau dem Skill, den DATEN_MIT_SKILL beschreibt."""
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "", "Max", ""])
-    ws.append(["Tief", "Ruhe", "🌊", "Atmen", "Ruhig atmen.", "", "", ""])
-    wb.save(pfad)
-    return pfad
+def ordner_mit(tmp_path, **skills):
+    """Ein Datenordner mit genau diesen Skills: ordner_mit(tmp, id=skill, …)."""
+    ordner = tmp_path / "daten"
+    (ordner / "skills").mkdir(parents=True)
+    for skill_id, skill in skills.items():
+        (ordner / "skills" / f"{skill_id}.yaml").write_text(
+            daten.skill_als_yaml(skill), encoding="utf-8"
+        )
+    return ordner
+
+
+def ordner_mit_skill(tmp_path):
+    """Die beiden Skills, die DATEN_MIT_SKILL und ZWEITE_AENDERUNG meinen."""
+    return ordner_mit(tmp_path, **{"musik-hoeren": MUSIK, "atmen": ATMEN})
+
+
+def stand(ordner):
+    """Alle Dateien samt Inhalt – zum Vergleich vorher/nachher."""
+    return {
+        p.relative_to(ordner).as_posix(): p.read_bytes()
+        for p in sorted(ordner.rglob("*")) if p.is_file()
+    }
+
+
+def skill(ordner, skill_id):
+    return daten.lade_skills(ordner)[skill_id]
 
 
 def test_aenderung_wird_angenommen():
@@ -398,146 +345,77 @@ def test_aenderung_an_verschwundenem_skill_wird_abgelehnt():
     assert "nicht" in meldung.lower()
 
 
-def test_aenderung_ersetzt_die_zeile(tmp_path):
-    pfad = mappe_mit_skill(tmp_path)
-    anzahl = vh.in_excel_uebernehmen(pfad, [AENDERUNG], [])
+def test_neuer_skill_wird_als_datei_angelegt(tmp_path):
+    ordner = ordner_mit_skill(tmp_path)
+
+    anzahl = vh.in_daten_uebernehmen(ordner, [], [NEUER_SKILL])
+
     assert anzahl == 1
-    ws = openpyxl.load_workbook(pfad)["Skills"]
-    assert ws.max_row == 3, "es darf keine Zeile dazugekommen sein"
-    kopf = [c.value for c in ws[1]]
-    zeile = dict(zip(kopf, [c.value for c in ws[2]]))
-    assert zeile["Titel"] == "Musik bewusst hören"
-    assert zeile["Emoji"] == "🎵"
-    assert zeile["Beschreibung"] == "Ein Lied aussuchen und nur darauf achten."
-    assert zeile["Tipp"] == "Kopfhörer bereitlegen"
-    assert zeile["Von"] == "Max", "der urspruengliche Beitragende bleibt stehen"
-    assert zeile["Ergaenzt"] == "Lea"
+    assert skill(ordner, "spazieren-gehen") == {
+        "stufe": "Hoch",
+        "kategorie": "Ablenkung",
+        "emoji": "🚶",
+        "titel": "Spazieren gehen",
+        "beschreibung": "Ein Lied auflegen.",
+        "tipp": "Kopfhörer bereitlegen",
+        "von": "Max",
+        "ergaenzt": "",
+        "links": [],
+    }
 
 
-def test_aenderung_ohne_passende_zeile_meldet_es(tmp_path):
-    pfad = mappe_mit_skill(tmp_path)
-    try:
-        vh.in_excel_uebernehmen(pfad, [dict(AENDERUNG, original="Gibt es nicht")], [])
-    except vh.ZeileNichtGefunden as fehler:
-        assert "Gibt es nicht" in str(fehler)
-    else:
-        raise AssertionError("ZeileNichtGefunden erwartet")
+def test_neuer_skill_mit_vergebenem_titel_bekommt_eine_eigene_id(tmp_path):
+    """Gleicher Titel in einer anderen Stufe ist erlaubt (Atemübungen gibt es
+    zweimal) – die vorhandene Datei darf dabei nicht überschrieben werden."""
+    ordner = ordner_mit_skill(tmp_path)
+    vorher = stand(ordner)
+
+    vh.in_daten_uebernehmen(ordner, [], [{**BEISPIEL, "stufe": "Tief"}])
+
+    nachher = stand(ordner)
+    assert nachher["skills/musik-hoeren.yaml"] == vorher["skills/musik-hoeren.yaml"]
+    assert skill(ordner, "musik-hoeren-2")["stufe"] == "Tief"
 
 
-def test_aenderung_erhaelt_filter_und_dropdown(tmp_path):
-    # Beim Ersetzen einer Zeile darf weder der Filterbereich noch das
-    # Stufen-Dropdown verlorengehen – beides sieht man der Datei nicht an,
-    # es faellt erst auf, wenn jemand in Excel sortiert.
-    #
-    # Die Mappe hier hat die Link- UND Text-Spalten bereits (PAAR_KOPF), damit
-    # spalten_sichern nichts anlegen muss: nur so prueft dieser Test den
-    # Erhalt-Pfad. Fehlte eine der beiden, legt spalten_sichern sie automatisch
-    # an, und der Filter wird zwangslaeufig breiter – das deckt dann den
-    # WEITEN-Pfad ab, nicht den ERHALT-Pfad, fuer den dieser Test benannt ist.
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(PAAR_KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "",
-               "Max", "", "", "", "", "", "", ""])
-    ws.append(["Tief", "Ruhe", "🌊", "Atmen", "Ruhig atmen.", "",
-               "", "", "", "", "", "", "", ""])
-    ws.auto_filter.ref = "A1:N3"
-    pruefung = DataValidation(type="list", formula1='"Hoch,Mittel,Tief"', allow_blank=True)
-    ws.add_data_validation(pruefung)
-    pruefung.add("A2:A3")
-    wb.save(pfad)
+def test_aenderung_ersetzt_den_skill_und_behaelt_die_id(tmp_path):
+    """Der Titel ändert sich, der Dateiname nicht: er ist die ID."""
+    ordner = ordner_mit_skill(tmp_path)
 
-    vh.in_excel_uebernehmen(pfad, [AENDERUNG], [])
+    anzahl = vh.in_daten_uebernehmen(ordner, [AENDERUNG], [])
 
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    # Die Link- und Text-Spalten waren schon da – der Filter muss unveraendert
-    # bleiben.
-    assert ws2.auto_filter.ref == "A1:N3"
-    bereiche = [str(p.sqref) for p in ws2.data_validations.dataValidation]
-    assert bereiche == ["A2:A3"]
+    assert anzahl == 1
+    assert sorted(daten.lade_skills(ordner)) == ["atmen", "musik-hoeren"]
+    s = skill(ordner, "musik-hoeren")
+    assert s["titel"] == "Musik bewusst hören"
+    assert s["emoji"] == "🎵"
+    assert s["beschreibung"] == "Ein Lied aussuchen und nur darauf achten."
+    assert s["tipp"] == "Kopfhörer bereitlegen"
+    assert s["von"] == "Max", "der urspruengliche Beitragende bleibt stehen"
+    assert s["ergaenzt"] == "Lea"
+    assert (s["stufe"], s["kategorie"]) == ("Hoch", "Ablenkung")
 
 
-def test_aenderung_zieht_den_filter_ueber_eine_neu_angelegte_spalte(tmp_path):
-    # Aeltere Mappen haben die Spalte `Ergaenzt` noch nicht. Sie wird angelegt –
-    # dann muss der Filter sie auch abdecken, sonst faellt sie beim Sortieren
-    # heraus und die Werte verrutschen gegenueber den uebrigen Spalten.
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(KOPF[:-1])
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "", "Max"])
-    ws.append(["Tief", "Ruhe", "🌊", "Atmen", "Ruhig atmen.", "", ""])
-    ws.auto_filter.ref = "A1:G3"
-    pruefung = DataValidation(type="list", formula1='"Hoch,Mittel,Tief"', allow_blank=True)
-    ws.add_data_validation(pruefung)
-    pruefung.add("A2:A3")
-    wb.save(pfad)
-
-    vh.in_excel_uebernehmen(pfad, [AENDERUNG], [])
-
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    assert [c.value for c in ws2[1]][7] == "Ergaenzt"
-    assert [c.value for c in ws2[2]][7] == "Lea"
-    # Ergaenzt UND die sechs Link-/Text-Spalten kommen neu dazu (G -> N statt
-    # G -> H).
-    assert ws2.auto_filter.ref == "A1:N3"
-    assert [str(p.sqref) for p in ws2.data_validations.dataValidation] == ["A2:A3"]
+def test_aenderung_ohne_passenden_skill_meldet_es(tmp_path):
+    ordner = ordner_mit_skill(tmp_path)
+    with pytest.raises(vh.SkillNichtGefunden) as fehler:
+        vh.in_daten_uebernehmen(ordner, [dict(AENDERUNG, original="Gibt es nicht")], [])
+    assert "Gibt es nicht" in str(fehler.value)
 
 
 def test_aenderung_bei_doppeltem_titel_aendert_nichts(tmp_path):
     # Stufe + Kategorie + Titel sind der Schluessel. Kommt er zweimal vor, waere
     # jede Wahl geraten – dann lieber gar nichts schreiben und nachfragen.
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "", "Max", ""])
-    ws.append(["Hoch", "Ablenkung", "🎼", "Musik hören", "Etwas anderes.", "", "Ida", ""])
-    wb.save(pfad)
+    ordner = ordner_mit(
+        tmp_path, **{"musik-a": MUSIK, "musik-b": {**MUSIK, "emoji": "🎼"}}
+    )
+    vorher = stand(ordner)
 
-    with pytest.raises(vh.ZeileMehrdeutig) as ausnahme:
-        vh.in_excel_uebernehmen(pfad, [AENDERUNG], [])
-    assert "Musik hören" in str(ausnahme.value)
-
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    assert [c.value for c in ws2[2]][2] == "🎧", "keine Zeile darf angefasst worden sein"
-    assert [c.value for c in ws2[3]][2] == "🎼"
-
-
-def test_aenderung_meldet_fehlende_schluesselspalte(tmp_path):
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(["Stufe", "Kategorie", "Emoji", "Beschreibung", "Tipp", "Von"])
-    ws.append(["Hoch", "Ablenkung", "🎧", "Ein Lied auflegen.", "", "Max"])
-    wb.save(pfad)
-
-    with pytest.raises(SystemExit) as ausnahme:
-        vh.in_excel_uebernehmen(pfad, [AENDERUNG], [])
+    with pytest.raises(vh.SkillMehrdeutig) as ausnahme:
+        vh.in_daten_uebernehmen(ordner, [AENDERUNG], [])
     meldung = str(ausnahme.value)
-    assert "Titel" in meldung
-    assert "Kopfzeile" in meldung
-
-
-def test_aenderung_meldet_verstaendlich_wenn_datei_gesperrt(tmp_path):
-    # Gleiche Behandlung wie beim Anhaengen: eine in Excel geoeffnete Datei darf
-    # keinen Absturz erzeugen, sondern muss sagen, was zu tun ist.
-    pfad = mappe_mit_skill(tmp_path)
-    os.chmod(pfad, stat.S_IREAD)
-    try:
-        with pytest.raises(SystemExit) as ausnahme:
-            vh.in_excel_uebernehmen(pfad, [AENDERUNG], [])
-        meldung = str(ausnahme.value)
-        assert "laesst sich nicht speichern" in meldung
-        assert "Excel" in meldung
-        assert "nichts veraendert" in meldung
-    finally:
-        os.chmod(pfad, stat.S_IWRITE | stat.S_IREAD)
+    assert "Musik hören" in meldung
+    assert "musik-a.yaml" in meldung and "musik-b.yaml" in meldung
+    assert stand(ordner) == vorher
 
 
 NEUER_SKILL = {**BEISPIEL, "titel": "Spazieren gehen", "emoji": "🚶"}
@@ -563,7 +441,7 @@ def test_main_uebergibt_beide_arten_in_einem_schreibvorgang(monkeypatch, capsys)
         )
         return len(aenderungen) + len(neue)
 
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", uebernehmen)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", uebernehmen)
 
     vh.main()
 
@@ -575,7 +453,7 @@ def test_main_uebergibt_beide_arten_in_einem_schreibvorgang(monkeypatch, capsys)
 
 
 def test_main_schliesst_kein_issue_wenn_eine_aenderung_nicht_zuzuordnen_ist(monkeypatch):
-    # Geschriebene Excel bei offenen Issues waere der Dublettenfall. Bricht der
+    # Geschriebene Daten bei offenen Issues waere der Dublettenfall. Bricht der
     # Schreibvorgang ab, darf deshalb auch kein Issue geschlossen werden.
     monkeypatch.setattr(vh, "hole_issues", lambda: [
         freigegebenes_issue(1, NEUER_SKILL),
@@ -586,9 +464,9 @@ def test_main_schliesst_kein_issue_wenn_eine_aenderung_nicht_zuzuordnen_ist(monk
     monkeypatch.setattr(vh, "issue_schliessen", lambda nummer: geschlossen.append(nummer))
 
     def uebernehmen(pfad, aenderungen, neue):
-        raise vh.ZeileNichtGefunden("'Musik hören' in Hoch / Ablenkung")
+        raise vh.SkillNichtGefunden("'Musik hören' in Hoch / Ablenkung")
 
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", uebernehmen)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", uebernehmen)
 
     with pytest.raises(SystemExit) as ausnahme:
         vh.main()
@@ -614,240 +492,122 @@ ZWEITE_AENDERUNG = {
 }
 
 
-def inhalt(pfad):
-    """Alle Zellen des Blattes `Skills` – zum Vergleich vorher/nachher."""
-    ws = openpyxl.load_workbook(pfad)["Skills"]
-    return [[c.value for c in zeile] for zeile in ws.iter_rows()]
-
-
 def test_uebernahme_schreibt_nichts_wenn_eine_aenderung_nicht_passt(tmp_path):
-    # Die wichtigste Eigenschaft: gespeichert wird erst, wenn ALLES zugeordnet
+    # Die wichtigste Eigenschaft: geschrieben wird erst, wenn ALLES zugeordnet
     # ist. Zwei zuordenbare Aenderungen, eine nicht zuordenbare und ein neuer
-    # Skill – danach darf in der Datei nichts davon stehen, auch nicht die
+    # Skill – danach darf nichts davon in den Daten stehen, auch nicht die
     # beiden Aenderungen, die fuer sich genommen gepasst haetten.
-    pfad = mappe_mit_skill(tmp_path)
-    vorher = inhalt(pfad)
+    ordner = ordner_mit_skill(tmp_path)
+    vorher = stand(ordner)
 
-    with pytest.raises(vh.ZeileNichtGefunden):
-        vh.in_excel_uebernehmen(
-            pfad,
+    with pytest.raises(vh.SkillNichtGefunden):
+        vh.in_daten_uebernehmen(
+            ordner,
             [AENDERUNG, ZWEITE_AENDERUNG, dict(AENDERUNG, original="Gibt es nicht")],
             [NEUER_SKILL],
         )
 
-    assert inhalt(pfad) == vorher, "die Datei muss unveraendert geblieben sein"
+    assert stand(ordner) == vorher, "die Daten muessen unveraendert geblieben sein"
 
 
-def test_uebernahme_speichert_genau_einmal(tmp_path, monkeypatch):
-    # Die Zusage „Es wurde nichts veraendert" haelt nur, solange es EINEN
-    # Speichervorgang gibt. Ein zweiter koennte scheitern, nachdem der erste
-    # geschrieben hat – dann waere die Excel halb uebernommen und die Meldung
-    # gelogen.
-    #
-    # Gezaehlt wird das ECHTE Schreiben (openpyxl) und nicht die Hilfsfunktion
-    # speichern(): ein zusaetzliches wb.save() daneben wuerde diesem Test sonst
-    # entgehen.
-    pfad = mappe_mit_skill(tmp_path)
-    echtes_speichern = openpyxl.Workbook.save
+def test_uebernahme_schreibt_alles_in_einem_zug(tmp_path, monkeypatch):
+    # Die Zusage „Es wurde nichts veraendert" haelt nur, solange alle Dateien
+    # ueber EINEN Aufruf von dateien_schreiben gehen: dessen Zusicherung
+    # (tests/test_daten.py) gilt nur fuer das, was er selbst schreibt.
+    ordner = ordner_mit_skill(tmp_path)
+    echtes_schreiben = daten.dateien_schreiben
     aufrufe = []
 
-    def gezaehlt(self, ziel):
-        aufrufe.append(str(ziel))
-        return echtes_speichern(self, ziel)
+    def gezaehlt(inhalte):
+        aufrufe.append(sorted(p.name for p in inhalte))
+        return echtes_schreiben(inhalte)
 
-    monkeypatch.setattr(openpyxl.Workbook, "save", gezaehlt)
+    monkeypatch.setattr(daten, "dateien_schreiben", gezaehlt)
 
-    vh.in_excel_uebernehmen(pfad, [AENDERUNG, ZWEITE_AENDERUNG], [NEUER_SKILL])
+    vh.in_daten_uebernehmen(ordner, [AENDERUNG, ZWEITE_AENDERUNG], [NEUER_SKILL])
 
-    assert len(aufrufe) == 1, "es darf genau einmal gespeichert werden"
-    ws = openpyxl.load_workbook(pfad)["Skills"]
-    assert ws.max_row == 4
-    assert ws["D2"].value == "Musik bewusst hören"
-    assert ws["D3"].value == "Langsam atmen"
-    assert ws["D4"].value == "Spazieren gehen"
+    assert aufrufe == [["atmen.yaml", "musik-hoeren.yaml", "spazieren-gehen.yaml"]]
+    assert skill(ordner, "musik-hoeren")["titel"] == "Musik bewusst hören"
+    assert skill(ordner, "atmen")["titel"] == "Langsam atmen"
+    assert skill(ordner, "spazieren-gehen")["titel"] == "Spazieren gehen"
 
 
-def test_uebernahme_schreibt_nichts_wenn_die_datei_gesperrt_ist(tmp_path):
-    # Ein einziger Speichervorgang fuer Aenderungen UND neue Zeilen: scheitert
-    # er, ist die Zusage „Es wurde nichts veraendert" in jedem Fall wahr.
-    pfad = mappe_mit_skill(tmp_path)
-    vorher = inhalt(pfad)
-    os.chmod(pfad, stat.S_IREAD)
-    try:
-        with pytest.raises(SystemExit) as ausnahme:
-            vh.in_excel_uebernehmen(pfad, [AENDERUNG], [NEUER_SKILL])
-        assert "nichts veraendert" in str(ausnahme.value)
-    finally:
-        os.chmod(pfad, stat.S_IWRITE | stat.S_IREAD)
+@pytest.mark.parametrize(
+    "fehler, teil",
+    [
+        (PermissionError(13, "Permission denied"), "laesst sich nicht"),
+        (OSError(28, "No space left on device"), "nicht geschrieben werden"),
+    ],
+)
+def test_uebernahme_meldet_verstaendlich_wenn_das_schreiben_scheitert(
+    tmp_path, monkeypatch, fehler, teil
+):
+    ordner = ordner_mit_skill(tmp_path)
 
-    assert inhalt(pfad) == vorher, "die Datei muss unveraendert geblieben sein"
+    def scheitert(inhalte):
+        raise fehler
 
-
-def test_abbruch_mitten_im_schreiben_laesst_die_datei_heil(tmp_path, monkeypatch):
-    # Der schlimmste Fall: volle Festplatte oder weggebrochenes Laufwerk mitten
-    # im Schreiben. Die Excel ist das Original, aus dem alles andere erzeugt
-    # wird – ein Truemmerstand waere nicht wiederherstellbar. Darum wird in eine
-    # Nachbardatei geschrieben und erst am Ende umgelegt.
-    pfad = mappe_mit_skill(tmp_path)
-    vorher = pfad.read_bytes()
-
-    def bricht_mittendrin_ab(self, ziel):
-        Path(ziel).write_bytes(b"halb geschriebene Truemmer")
-        raise OSError(28, "No space left on device")
-
-    monkeypatch.setattr(openpyxl.Workbook, "save", bricht_mittendrin_ab)
-
+    monkeypatch.setattr(daten, "dateien_schreiben", scheitert)
     with pytest.raises(SystemExit) as ausnahme:
-        vh.in_excel_uebernehmen(pfad, [AENDERUNG], [NEUER_SKILL])
-
+        vh.in_daten_uebernehmen(ordner, [AENDERUNG], [NEUER_SKILL])
     meldung = str(ausnahme.value)
-    assert "nicht geschrieben werden" in meldung
-    assert "unveraendert" in meldung
-    assert pfad.read_bytes() == vorher, "die Originaldatei muss unberuehrt sein"
-    openpyxl.load_workbook(pfad)  # muss weiterhin lesbar sein
-    assert [p.name for p in tmp_path.iterdir()] == [pfad.name], (
-        "es darf keine halb geschriebene Nachbardatei liegen bleiben"
-    )
+    assert teil in meldung
+    assert "nichts veraendert" in meldung
 
 
-def test_abbruch_beim_umlegen_laesst_die_datei_heil(tmp_path, monkeypatch):
-    # Die Nachbardatei wird UMGELEGT, nicht kopiert: os.replace ist ein einziger
-    # Schritt. Ein Kopieren saehe im Erfolgsfall gleich aus, koennte aber
-    # mittendrin abbrechen und wieder eine halbe Zieldatei hinterlassen.
-    pfad = mappe_mit_skill(tmp_path)
-    vorher = pfad.read_bytes()
-
-    def scheitert(quelle, ziel):
-        raise OSError(28, "No space left on device")
-
-    monkeypatch.setattr(vh.os, "replace", scheitert)
+def test_uebernahme_meldet_unlesbare_daten(tmp_path):
+    """Eine von Hand kaputt gemachte Datei: melden, nichts schreiben."""
+    ordner = ordner_mit_skill(tmp_path)
+    (ordner / "skills" / "kaputt.yaml").write_text("titel: [", encoding="utf-8")
+    vorher = stand(ordner)
 
     with pytest.raises(SystemExit) as ausnahme:
-        vh.in_excel_uebernehmen(pfad, [AENDERUNG], [NEUER_SKILL])
+        vh.in_daten_uebernehmen(ordner, [], [NEUER_SKILL])
+    meldung = str(ausnahme.value)
+    assert "nicht lesen" in meldung
+    assert "kaputt.yaml" in meldung
+    assert "nichts veraendert" in meldung
+    assert stand(ordner) == vorher
 
-    assert "nicht geschrieben werden" in str(ausnahme.value)
-    assert pfad.read_bytes() == vorher
-    assert [p.name for p in tmp_path.iterdir()] == [pfad.name]
 
-
-def test_die_neue_datei_steht_vor_dem_umlegen_auf_der_platte(tmp_path, monkeypatch):
-    # Zwischen „geschrieben" und „auf der Platte" liegt der Schreibpuffer des
-    # Betriebssystems. Ohne fsync koennte ein Stromausfall kurz nach dem Umlegen
-    # eine abgeschnittene Mappe hinterlassen – die Datei ist nicht ersetzbar.
-    pfad = mappe_mit_skill(tmp_path)
-    schritte = []
-    echtes_fsync, echtes_replace = vh.os.fsync, vh.os.replace
-
-    def gemerkt_fsync(nummer):
-        schritte.append("fsync")
-        return echtes_fsync(nummer)
-
-    def gemerkt_replace(quelle, ziel):
-        schritte.append("replace")
-        return echtes_replace(quelle, ziel)
-
-    monkeypatch.setattr(vh.os, "fsync", gemerkt_fsync)
-    monkeypatch.setattr(vh.os, "replace", gemerkt_replace)
-
-    vh.in_excel_uebernehmen(pfad, [AENDERUNG], [])
-
-    assert schritte == ["fsync", "replace"]
+def test_uebernahme_meldet_fehlenden_ordner(tmp_path):
+    with pytest.raises(SystemExit) as ausnahme:
+        vh.in_daten_uebernehmen(tmp_path / "gibt_es_nicht", [], [NEUER_SKILL])
+    assert "nicht gefunden" in str(ausnahme.value)
 
 
 def test_steuerzeichen_werden_still_entfernt(tmp_path):
     # Aus Word oder einem PDF kopierter Text enthaelt manchmal unsichtbare
-    # Steuerzeichen. Excel kann sie nicht speichern. Sie tragen keine Bedeutung,
-    # darum werden sie entfernt statt den Vorschlag abzulehnen – mit einer
-    # Meldung „Steuerzeichen gefunden" koennte niemand etwas anfangen.
+    # Steuerzeichen. Sie tragen keine Bedeutung, darum werden sie entfernt
+    # statt den Vorschlag abzulehnen – mit einer Meldung „Steuerzeichen
+    # gefunden" koennte niemand etwas anfangen.
     eintrag = {**NEUER_SKILL, "beschreibung": "Aus Word\x07 kopiert.\x0b"}
     assert vh.pruefe_eintrag(eintrag, DATEN_MIT_SKILL) is None
 
-    pfad = mappe_mit_skill(tmp_path)
-    vh.in_excel_uebernehmen(pfad, [], [vh.bereinigt(eintrag)])
+    ordner = ordner_mit_skill(tmp_path)
+    vh.in_daten_uebernehmen(ordner, [], [vh.bereinigt(eintrag)])
 
-    ws = openpyxl.load_workbook(pfad)["Skills"]
-    kopf = [c.value for c in ws[1]]
-    zeile = dict(zip(kopf, [c.value for c in ws[ws.max_row]]))
-    assert zeile["Beschreibung"] == "Aus Word kopiert."
+    assert skill(ordner, "spazieren-gehen")["beschreibung"] == "Aus Word kopiert."
 
 
 def test_zeilenumbruch_und_tabulator_bleiben_erhalten():
-    # Umbruch und Tabulator sind sichtbarer Text, keine Stoerzeichen – Excel
-    # speichert beide anstandslos. Sie duerfen beim Saeubern nicht mitgehen.
+    # Umbruch und Tabulator sind sichtbarer Text, keine Stoerzeichen. Sie
+    # duerfen beim Saeubern nicht mitgehen.
     eintrag = {**NEUER_SKILL, "beschreibung": "eins\nzwei\tdrei"}
     assert vh.bereinigt(eintrag)["beschreibung"] == "eins\nzwei\tdrei"
 
 
-def test_anhaengen_zieht_filter_und_dropdown_auf_die_neue_zeile(tmp_path):
-    # Fallen die neuen Zeilen aus Filterbereich und Dropdown heraus, verrutschen
-    # beim Sortieren in Excel die Werte gegeneinander – stille Verfaelschung.
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "", "Max", ""])
-    ws.append(["Tief", "Ruhe", "🌊", "Atmen", "Ruhig atmen.", "", "", ""])
-    ws.auto_filter.ref = "A1:H3"
-    pruefung = DataValidation(type="list", formula1='"Hoch,Mittel,Tief"', allow_blank=True)
-    ws.add_data_validation(pruefung)
-    pruefung.add("A2:A3")
-    wb.save(pfad)
-
-    vh.in_excel_uebernehmen(pfad, [], [NEUER_SKILL])
-
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    assert ws2.max_row == 4
-    # KOPF kennt die Link- und Text-Spalten nicht - sie werden automatisch
-    # angelegt (spalten_sichern), darum wird der Filter breiter statt bei H zu
-    # bleiben.
-    assert ws2.auto_filter.ref == "A1:N4"
-    assert [str(p.sqref) for p in ws2.data_validations.dataValidation] == ["A2:A4"]
-
-
-def test_uebernahme_meldet_fehlende_mappe(tmp_path):
-    with pytest.raises(SystemExit) as ausnahme:
-        vh.in_excel_uebernehmen(tmp_path / "gibt_es_nicht.xlsx", [], [NEUER_SKILL])
-    meldung = str(ausnahme.value)
-    assert "gibt_es_nicht.xlsx" in meldung
-    assert "nicht gefunden" in meldung
-
-
-def test_uebernahme_meldet_umbenanntes_blatt(tmp_path):
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills alt"
-    ws.append(KOPF)
-    wb.save(pfad)
-
-    with pytest.raises(SystemExit) as ausnahme:
-        vh.in_excel_uebernehmen(pfad, [], [NEUER_SKILL])
-    meldung = str(ausnahme.value)
-    assert "Skills" in meldung
-    assert "umbenannt" in meldung or "nicht umbenennen" in meldung
-
-
-def test_uebernahme_meldet_unlesbare_datei(tmp_path):
-    pfad = tmp_path / "skills_daten.xlsx"
-    pfad.write_bytes(b"das ist keine Excel-Datei")
-
-    with pytest.raises(SystemExit) as ausnahme:
-        vh.in_excel_uebernehmen(pfad, [], [NEUER_SKILL])
-    assert "nicht lesen" in str(ausnahme.value)
-
-
 def test_main_warnt_vor_offenen_issues_bevor_ein_fehler_durchschlaegt(monkeypatch, capsys):
-    # Nach dem Schreiben ist die Excel voll, aber die Issues sind noch offen.
-    # Schlaegt hier ein unerwarteter Fehler durch, muss die Warnung trotzdem
-    # erscheinen – sonst weiss niemand, dass beim naechsten Lauf Dubletten
-    # drohen.
+    # Nach dem Schreiben stehen die Skills in den Daten, aber die Issues sind
+    # noch offen. Schlaegt hier ein unerwarteter Fehler durch, muss die Warnung
+    # trotzdem erscheinen – sonst weiss niemand, dass beim naechsten Lauf
+    # Dubletten drohen.
     monkeypatch.setattr(vh, "hole_issues", lambda: [
         freigegebenes_issue(1, NEUER_SKILL),
         freigegebenes_issue(2, {**NEUER_SKILL, "titel": "Zweiter"}),
     ])
     monkeypatch.setattr(vh, "lade_datenstand", lambda: DATEN_MIT_SKILL)
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: 2)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: 2)
 
     def schlaegt_unerwartet_fehl(nummer):
         raise RuntimeError("Programmierfehler")
@@ -859,7 +619,7 @@ def test_main_warnt_vor_offenen_issues_bevor_ein_fehler_durchschlaegt(monkeypatc
 
     ausgabe = capsys.readouterr().out
     assert "#1" in ausgabe and "#2" in ausgabe
-    assert "bereits in der Excel" in ausgabe
+    assert "bereits in den Daten" in ausgabe
     assert "von Hand" in ausgabe
 
 
@@ -868,7 +628,7 @@ def test_main_sagt_was_mit_offen_gebliebenen_issues_zu_tun_ist(monkeypatch, caps
         freigegebenes_issue(1, {**BEISPIEL, "kategorie": "Erfunden"}),
     ])
     monkeypatch.setattr(vh, "lade_datenstand", lambda: BESTAND)
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: 0)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: 0)
     # Ohne diese Attrappe wuerde main() fuer den automatisch abgelehnten
     # Vorschlag echtes input() aufrufen – hier nicht das Testziel.
     monkeypatch.setattr(vh, "automatische_faelle_klaeren", lambda faelle: [])
@@ -882,108 +642,65 @@ def test_main_sagt_was_mit_offen_gebliebenen_issues_zu_tun_ist(monkeypatch, caps
     assert "github.com" in ausgabe
 
 
-def test_aenderung_ohne_urspruenglichen_titel_trifft_keine_leere_zeile(tmp_path):
-    # Ein leerer urspruenglicher Titel wuerde sonst auf eine Zeile mit leerer
-    # Titelzelle passen und die falsche Zeile ueberschreiben. pruefe_eintrag
-    # faengt das ab – die Sperre gehoert trotzdem direkt vor das Schreiben.
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "", "Zeile ohne Titel.", "", "Max", ""])
-    wb.save(pfad)
-    vorher = inhalt(pfad)
+def test_aenderung_ohne_urspruenglichen_titel_trifft_keinen_skill_ohne_titel(tmp_path):
+    # Ein leerer urspruenglicher Titel wuerde sonst auf einen Skill mit leerem
+    # Titel passen und den falschen ueberschreiben. pruefe_eintrag faengt das
+    # ab – die Sperre gehoert trotzdem direkt vor das Schreiben.
+    ordner = ordner_mit(tmp_path, **{"ohne-titel": {**MUSIK, "titel": ""}})
+    vorher = stand(ordner)
 
-    with pytest.raises(vh.ZeileNichtGefunden):
-        vh.in_excel_uebernehmen(pfad, [dict(AENDERUNG, original="")], [])
+    with pytest.raises(vh.SkillNichtGefunden):
+        vh.in_daten_uebernehmen(ordner, [dict(AENDERUNG, original="")], [])
 
-    assert inhalt(pfad) == vorher
+    assert stand(ordner) == vorher
 
 
-def test_aenderung_greift_nicht_auf_eine_im_selben_lauf_neue_zeile(tmp_path):
-    # Aenderungen werden VOR den neuen Zeilen eingearbeitet: eine Aenderung darf
+def test_aenderung_greift_nicht_auf_einen_im_selben_lauf_neuen_skill(tmp_path):
+    # Aenderungen werden VOR den neuen Skills eingearbeitet: eine Aenderung darf
     # sich nie auf einen Skill beziehen, den derselbe Lauf erst anlegt.
-    pfad = mappe_mit_skill(tmp_path)
-    vorher = inhalt(pfad)
+    ordner = ordner_mit_skill(tmp_path)
+    vorher = stand(ordner)
 
-    with pytest.raises(vh.ZeileNichtGefunden):
-        vh.in_excel_uebernehmen(
-            pfad, [dict(AENDERUNG, original="Spazieren gehen")], [NEUER_SKILL]
+    with pytest.raises(vh.SkillNichtGefunden):
+        vh.in_daten_uebernehmen(
+            ordner, [dict(AENDERUNG, original="Spazieren gehen")], [NEUER_SKILL]
         )
 
-    assert inhalt(pfad) == vorher
-
-
-LINK_KOPF = KOPF + ["Link1", "Link2", "Link3"]
-
-
-def mappe_mit_kopf(tmp_path, kopf):
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(kopf)
-    wb.save(pfad)
-    return pfad
+    assert stand(ordner) == vorher
 
 
 def test_die_regeln_kommen_aus_build():
     """Eine Quelle, nicht zwei. Eine Kopie koennte auseinanderlaufen: der
     Worker liesse dann etwas durch, das der Build spaeter ablehnt – und der
-    Vorschlag steckte in der Excel fest."""
+    Vorschlag steckte in den Daten fest."""
     import build
 
     assert vh.pruefe_link is build.pruefe_link
-    assert vh.LINK_SPALTEN is build.LINK_SPALTEN
+    assert vh.MAX_LINKS == build.MAX_LINKS
 
 
-def test_neue_zeile_traegt_die_links(tmp_path):
-    pfad = mappe_mit_kopf(tmp_path, LINK_KOPF)
+def test_neuer_skill_traegt_die_links(tmp_path):
+    ordner = ordner_mit_skill(tmp_path)
 
-    vh.in_excel_uebernehmen(
-        pfad, [], [{**BEISPIEL, "links": ["https://a.ch/x", "https://b.ch/y"]}]
+    vh.in_daten_uebernehmen(
+        ordner, [], [{**NEUER_SKILL, "links": ["https://a.ch/x", "https://b.ch/y"]}]
     )
 
-    ws = openpyxl.load_workbook(pfad)["Skills"]
-    zeile = dict(zip([c.value for c in ws[1]], [c.value for c in ws[2]]))
-    assert zeile["Link1"] == "https://a.ch/x"
-    assert zeile["Link2"] == "https://b.ch/y"
-    # openpyxl schreibt eine leere Zelle nie als "" zurueck, sondern immer als
-    # None (cell/_writer.py: "if value is None or value == '': ... return") -
-    # dieselbe Mehrdeutigkeit, die zelle() in zeile_ersetzen schon normalisiert.
-    assert zeile["Link3"] in (None, "")
-
-
-def test_fehlende_linkspalten_werden_angelegt(tmp_path):
-    pfad = mappe_mit_kopf(tmp_path, KOPF)     # KOPF kennt die Link-Spalten nicht
-
-    vh.in_excel_uebernehmen(pfad, [], [{**BEISPIEL, "links": ["https://a.ch/x"]}])
-
-    kopf = [c.value for c in openpyxl.load_workbook(pfad)["Skills"][1]]
-    assert kopf[-6:] == ["Link1", "Text1", "Link2", "Text2", "Link3", "Text3"]
+    assert skill(ordner, "spazieren-gehen")["links"] == [
+        {"url": "https://a.ch/x", "text": ""},
+        {"url": "https://b.ch/y", "text": ""},
+    ]
 
 
 def test_aenderung_ersetzt_die_links_vollstaendig(tmp_path):
     """Das Formular schickt die Liste vollstaendig zurueck – ein Link, der
     nicht mehr dabei ist, wurde absichtlich entfernt."""
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(LINK_KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "",
-               "Max", "", "https://alt.ch/1", "https://alt.ch/2", ""])
-    wb.save(pfad)
+    alt = {**MUSIK, "links": [{"url": "https://alt.ch/1"}, {"url": "https://alt.ch/2"}]}
+    ordner = ordner_mit(tmp_path, **{"musik-hoeren": alt})
 
-    vh.in_excel_uebernehmen(pfad, [{**AENDERUNG, "links": ["https://neu.ch/1"]}], [])
+    vh.in_daten_uebernehmen(ordner, [{**AENDERUNG, "links": ["https://neu.ch/1"]}], [])
 
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    zeile = dict(zip([c.value for c in ws2[1]], [c.value for c in ws2[2]]))
-    assert zeile["Link1"] == "https://neu.ch/1"
-    # Siehe Kommentar in test_neue_zeile_traegt_die_links: openpyxl liefert
-    # eine geleerte Zelle als None zurueck, nicht als "".
-    assert zeile["Link2"] in (None, "")
+    assert skill(ordner, "musik-hoeren")["links"] == [{"url": "https://neu.ch/1", "text": ""}]
 
 
 @pytest.mark.parametrize(
@@ -1010,45 +727,43 @@ def test_beschreibung_darf_weiterhin_keinen_link_tragen():
     assert meldung == "Links sind nicht erlaubt."
 
 
-PAAR_KOPF = KOPF + ["Link1", "Text1", "Link2", "Text2", "Link3", "Text3"]
-
-
 def test_aenderung_leert_die_beschriftung_wenn_der_link_wechselt(tmp_path):
     """Sonst beschriebe die alte Beschriftung ein anderes Produkt - und das
     faellt niemandem auf, weil im Knopf nur sie steht."""
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(PAAR_KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "",
-               "Max", "", "https://alt.ch/1", "Alter Artikel", "", "", "", ""])
-    wb.save(pfad)
+    alt = {**MUSIK, "links": [{"url": "https://alt.ch/1", "text": "Alter Artikel"}]}
+    ordner = ordner_mit(tmp_path, **{"musik-hoeren": alt})
 
-    vh.in_excel_uebernehmen(pfad, [{**AENDERUNG, "links": ["https://neu.ch/1"]}], [])
+    vh.in_daten_uebernehmen(ordner, [{**AENDERUNG, "links": ["https://neu.ch/1"]}], [])
 
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    zeile = dict(zip([c.value for c in ws2[1]], [c.value for c in ws2[2]]))
-    assert zeile["Link1"] == "https://neu.ch/1"
-    assert zeile["Text1"] in (None, "")
+    assert skill(ordner, "musik-hoeren")["links"] == [{"url": "https://neu.ch/1", "text": ""}]
 
 
 def test_aenderung_behaelt_die_beschriftung_bei_gleichem_link(tmp_path):
     """Wer nur den Tipp ergaenzt, soll die gepflegten Beschriftungen behalten."""
-    pfad = tmp_path / "skills_daten.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Skills"
-    ws.append(PAAR_KOPF)
-    ws.append(["Hoch", "Ablenkung", "🎧", "Musik hören", "Ein Lied auflegen.", "",
-               "Max", "", "https://alt.ch/1", "Igelball", "", "", "", ""])
-    wb.save(pfad)
+    alt = {**MUSIK, "links": [{"url": "https://alt.ch/1", "text": "Igelball"}]}
+    ordner = ordner_mit(tmp_path, **{"musik-hoeren": alt})
 
-    vh.in_excel_uebernehmen(pfad, [{**AENDERUNG, "links": ["https://alt.ch/1"]}], [])
+    vh.in_daten_uebernehmen(ordner, [{**AENDERUNG, "links": ["https://alt.ch/1"]}], [])
 
-    ws2 = openpyxl.load_workbook(pfad)["Skills"]
-    zeile = dict(zip([c.value for c in ws2[1]], [c.value for c in ws2[2]]))
-    assert zeile["Text1"] == "Igelball"
+    assert skill(ordner, "musik-hoeren")["links"] == [{"url": "https://alt.ch/1", "text": "Igelball"}]
+
+
+def test_beschriftung_wandert_mit_ihrem_link_beim_umsortieren(tmp_path):
+    """Die Beschriftung haengt an der Adresse, nicht an der Position."""
+    alt = {**MUSIK, "links": [
+        {"url": "https://a.ch/1", "text": "Igelball"},
+        {"url": "https://b.ch/2", "text": "Massagerolle"},
+    ]}
+    ordner = ordner_mit(tmp_path, **{"musik-hoeren": alt})
+
+    vh.in_daten_uebernehmen(
+        ordner, [{**AENDERUNG, "links": ["https://b.ch/2", "https://a.ch/1"]}], []
+    )
+
+    assert skill(ordner, "musik-hoeren")["links"] == [
+        {"url": "https://b.ch/2", "text": "Massagerolle"},
+        {"url": "https://a.ch/1", "text": "Igelball"},
+    ]
 
 
 # ── Ausbaustufe 3: Duplikatpruefung mit Rueckfrage ───────────────────────────
@@ -1217,7 +932,7 @@ def test_main_ruft_duplikatpruefung_nur_fuer_neue_skills_auf(monkeypatch):
         vh.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0)
     )
     monkeypatch.setattr(
-        vh, "in_excel_uebernehmen",
+        vh, "in_daten_uebernehmen",
         lambda pfad, aenderungen, neue: len(aenderungen) + len(neue),
     )
 
@@ -1256,7 +971,7 @@ def test_main_ruft_duplikatpruefung_nicht_ohne_neue_skills(monkeypatch):
         vh.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0)
     )
     monkeypatch.setattr(
-        vh, "in_excel_uebernehmen",
+        vh, "in_daten_uebernehmen",
         lambda pfad, aenderungen, neue: len(aenderungen) + len(neue),
     )
 
@@ -1298,7 +1013,7 @@ def test_main_ruft_duplikatpruefung_nicht_ohne_schluessel(monkeypatch):
         vh.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0)
     )
     monkeypatch.setattr(
-        vh, "in_excel_uebernehmen",
+        vh, "in_daten_uebernehmen",
         lambda pfad, aenderungen, neue: len(aenderungen) + len(neue),
     )
 
@@ -1335,7 +1050,7 @@ def test_main_faengt_einen_werfenden_client_bauen_ab(monkeypatch, capsys):
         aufrufe.append([n["titel"] for n in neue])
         return len(aenderungen) + len(neue)
 
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", uebernehmen)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", uebernehmen)
 
     monkeypatch.setattr(vh.duplikat, "schluessel_finden", lambda projekt: "fake-schluessel")
 
@@ -1378,7 +1093,7 @@ def test_main_faengt_einen_werfenden_client_bauen_ab(monkeypatch, capsys):
 def _duplikat_lauf(monkeypatch, issues, pruefe, aufrufe, eingabe=None):
     """Stellt main() so, dass nur die Duplikatpruefung interessant ist.
 
-    `aufrufe` sammelt, was in_excel_uebernehmen zu sehen bekaeme – daran
+    `aufrufe` sammelt, was in_daten_uebernehmen zu sehen bekaeme – daran
     haengt die Zusicherung „die Uebernahme laeuft weiter".
     """
     monkeypatch.setattr(vh, "hole_issues", lambda: issues)
@@ -1392,7 +1107,7 @@ def _duplikat_lauf(monkeypatch, issues, pruefe, aufrufe, eingabe=None):
         aufrufe.append(([d["titel"] for d in aenderungen], [d["titel"] for d in neue]))
         return len(aenderungen) + len(neue)
 
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", uebernehmen)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", uebernehmen)
     monkeypatch.setattr(vh.duplikat, "schluessel_finden", lambda projekt: "fake-schluessel")
     monkeypatch.setattr(vh.duplikat, "client_bauen", lambda schluessel: object())
     monkeypatch.setattr(vh.duplikat, "pruefe_duplikate", pruefe)
@@ -1461,7 +1176,7 @@ def test_main_wirft_bei_gleichem_titel_die_aenderung_nicht_heraus(monkeypatch, c
     """Ein neuer Skill und eine Aenderung mit demselben Titel: Die KI meldet
     den NEUEN Skill, der Mensch waehlt „weiter". Frueher wurde der neue Skill
     trotzdem eingetragen und stattdessen die Aenderung verworfen – das
-    Gegenteil der Anweisung, und die Dublette landete in der Mappe."""
+    Gegenteil der Anweisung, und die Dublette landete in den Daten."""
     aufrufe = []
     _duplikat_lauf(
         monkeypatch,
@@ -1593,7 +1308,7 @@ def test_abbruch_mitten_in_der_begruendung_lehnt_nicht_ab():
 
     Bewusst EOF und nicht Strg+C: Ein KeyboardInterrupt nimmt einen anderen
     Weg – er wird hier nirgends gefangen und beendet den ganzen Lauf, und zwar
-    noch vor `in_excel_uebernehmen`. Auch das ist sicher (nichts geschrieben,
+    noch vor `in_daten_uebernehmen`. Auch das ist sicher (nichts geschrieben,
     kein Issue veraendert), aber es ist ein anderer Fall als dieser."""
     antworten = iter(["a"])
 
@@ -1692,7 +1407,7 @@ def test_hinweis_erscheint_nur_bei_bezugsquellen(capsys):
 
 
 def test_main_lehnt_erst_nach_dem_schreiben_ab(tmp_path, monkeypatch):
-    """Die Reihenfolge ist die Zusicherung: erst die Mappe, dann GitHub."""
+    """Die Reihenfolge ist die Zusicherung: erst die Daten, dann GitHub."""
     reihenfolge = []
     aufrufe = []
     antworten = iter(["a", "Steht schon drin."])
@@ -1710,10 +1425,10 @@ def test_main_lehnt_erst_nach_dem_schreiben_ab(tmp_path, monkeypatch):
         eingabe=lambda _: next(antworten),
     )
     # Die drei entscheidenden Schreibvorgaenge werden erst hier ueberschrieben
-    # (nach _duplikat_lauf, das issue_schliessen/in_excel_uebernehmen bereits
+    # (nach _duplikat_lauf, das issue_schliessen/in_daten_uebernehmen bereits
     # setzt) – nur so landen ihre Aufrufe in derselben Reihenfolge-Liste.
-    monkeypatch.setattr(vh, "in_excel_uebernehmen",
-                        lambda *a, **k: reihenfolge.append("excel") or 1)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen",
+                        lambda *a, **k: reihenfolge.append("daten") or 1)
     monkeypatch.setattr(vh, "issue_ablehnen",
                         lambda *a, **k: reihenfolge.append("ablehnen"))
     monkeypatch.setattr(vh, "issue_schliessen",
@@ -1721,11 +1436,11 @@ def test_main_lehnt_erst_nach_dem_schreiben_ab(tmp_path, monkeypatch):
 
     vh.main()
 
-    assert reihenfolge.index("excel") < reihenfolge.index("ablehnen")
+    assert reihenfolge.index("daten") < reihenfolge.index("ablehnen")
 
 
 def test_fehler_beim_ablehnen_bricht_den_lauf_nicht_ab(capsys, monkeypatch):
-    """Die Uebernahme steht hier schon in der Mappe – ein Abbruch waere fatal."""
+    """Die Uebernahme steht hier schon in den Daten – ein Abbruch waere fatal."""
     aufrufe = []
     antworten = iter(["a", "Steht schon drin."])
     _duplikat_lauf(
@@ -1792,7 +1507,7 @@ def _automatischer_lauf(monkeypatch, entscheidungen):
         freigegebenes_issue(1, {**BEISPIEL, "kategorie": "Erfunden"}),
     ])
     monkeypatch.setattr(vh, "lade_datenstand", lambda: BESTAND)
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: 0)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: 0)
     monkeypatch.setattr(vh, "automatische_faelle_klaeren", lambda faelle: entscheidungen)
     aufrufe = []
     monkeypatch.setattr(vh.subprocess, "run",
@@ -1914,7 +1629,7 @@ def test_abbruch_bei_der_zweiten_rueckfrage_warnt_vor_offenen_issues(monkeypatch
         freigegebenes_issue(2, {**BEISPIEL, "kategorie": "Erfunden"}),
     ])
     monkeypatch.setattr(vh, "lade_datenstand", lambda: BESTAND)
-    monkeypatch.setattr(vh, "in_excel_uebernehmen", lambda pfad, aenderungen, neue: 1)
+    monkeypatch.setattr(vh, "in_daten_uebernehmen", lambda pfad, aenderungen, neue: 1)
     # Die Duplikatpruefung ist hier nicht das Thema – und ohne diese Attrappe
     # haenge das Ergebnis davon ab, ob auf dem Rechner ein Schluessel liegt.
     monkeypatch.setattr(vh.duplikat, "schluessel_finden", lambda projekt: None)
@@ -1939,7 +1654,7 @@ def test_abbruch_bei_der_zweiten_rueckfrage_warnt_vor_offenen_issues(monkeypatch
     ausgabe = capsys.readouterr().out
     assert "konnte(n) nicht geschlossen werden" in ausgabe
     assert "#1" in ausgabe
-    assert "bereits in der Excel" in ausgabe
+    assert "bereits in den Daten" in ausgabe
     # Ohne diese Zeile weiss niemand, dass ueberhaupt etwas geschrieben wurde –
     # der Lauf endet sonst im rohen Traceback.
     assert "✅" in ausgabe
